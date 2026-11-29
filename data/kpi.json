@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-11-28T10:05:00+09:00",
-  "updated_label": "2026-11-28 10:05",
+  "updated_at": "2026-11-29T09:20:00+09:00",
+  "updated_label": "2026-11-29 09:20",
   "hp": {
     "status": "ok",
-    "message": "11月27日(金)の実績。前週の同じ曜日(11月20日)との比較つき。取得は28日朝のため前日分が確定前の可能性あり。14日推移のうち11月14日から11月26日は前回までの取得値を引き継ぎ(11月20日は今回の比較値8と一致)。",
+    "message": "11月28日(土)の実績。前週の同じ曜日(11月21日)との比較つき。取得は29日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月15日から11月27日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-11-27",
+      "as_of": "2026-11-28",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 17,
+      "users": 44,
       "users_delta": {
-        "pct": 112.5,
+        "pct": 175.0,
         "label": "前週同曜日比"
       },
-      "sessions": 21,
+      "sessions": 49,
       "sessions_delta": {
-        "pct": 162.5,
+        "pct": 133.3,
         "label": "前週同曜日比"
       },
-      "pageviews": 34,
+      "pageviews": 97,
       "pageviews_delta": {
-        "pct": 100.0,
+        "pct": 259.3,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 26,
+      "avg_engagement_sec": 61,
       "avg_engagement_delta": {
-        "pct": -28.2,
+        "pct": 60.5,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-20"
+      "compare_date": "2026-11-21"
     },
     "trend": [
-      {
-        "label": "11/14",
-        "full": "2026-11-14",
-        "value": 12
-      },
       {
         "label": "11/15",
         "full": "2026-11-15",
@@ -101,60 +96,65 @@
         "label": "11/27",
         "full": "2026-11-27",
         "value": 17
+      },
+      {
+        "label": "11/28",
+        "full": "2026-11-28",
+        "value": 44
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 17,
+        "value": 23,
         "full": "/"
       },
       {
-        "label": "メニュー",
-        "value": 8,
-        "full": "/menu.html"
-      },
-      {
         "label": "トップページ(index.html)",
-        "value": 5,
+        "value": 13,
         "full": "/index.html"
       },
       {
-        "label": "ご注文",
-        "value": 2,
-        "full": "/order.html"
+        "label": "メニュー",
+        "value": 9,
+        "full": "/menu.html"
       },
       {
-        "label": "ギャラリー",
-        "value": 1,
-        "full": "/gallery.html"
+        "label": "ニュース記事(2026年7月18日 abc19)",
+        "value": 5,
+        "full": "/news/2026/07/18/abc19/"
+      },
+      {
+        "label": "ご注文",
+        "value": 4,
+        "full": "/order.html"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 11,
+        "value": 21,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 8,
+        "value": 15,
         "full": "google / organic"
       },
       {
-        "label": "Facebook",
-        "value": 1,
-        "full": "m.facebook.com / referral"
-      },
-      {
-        "label": "X",
-        "value": 1,
-        "full": "t.co / referral"
-      },
-      {
         "label": "Yahoo!検索",
-        "value": 1,
+        "value": 4,
         "full": "yahoo / organic"
+      },
+      {
+        "label": "Facebook",
+        "value": 2,
+        "full": "facebook.com / referral"
+      },
+      {
+        "label": "ドコモ(dメニュー等)",
+        "value": 2,
+        "full": "service.smt.docomo.ne.jp / referral"
       }
     ]
   },
