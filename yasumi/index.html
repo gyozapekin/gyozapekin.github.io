@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>おやすみのお知らせポスター | 海鮮餃子 北京</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   おやすみのお知らせポスター（2026-12-01）
+   シフト管理アプリの設定（定休・臨時休業・営業日）を Firebase から読み、
+   月ごとのおやすみカレンダーを自動で作る。設定を変えればポスターも自動で最新になる。
+   形：店頭用 A4 縦 / SNS用 4:5 / ストーリー 9:16
+════════════════════════════════════════ */
+:root{--red:#c8102e;--red2:#e63946;--cream:#fff8ec;--ink:#3a2a1e;--green:#2e9e5b;--gold:#f4b400}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink)}
+/* 操作パネル */
+.ctrl{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #ddd;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:14px}
+.ctrl button{font-family:inherit;font-weight:700;border:1.5px solid #ccc;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.ctrl button.on{background:var(--red);border-color:var(--red);color:#fff}
+.ctrl .ym{font-weight:900;font-size:16px;min-width:110px;text-align:center}
+.ctrl .sep{width:1px;height:24px;background:#ddd;margin:0 4px}
+.ctrl .note{width:100%;text-align:center;color:#777;font-size:12px}
+.stage{display:flex;justify-content:center;padding:18px 10px 40px}
+.fit{transform-origin:top left}
+
+/* ポスター本体（幅1080pxで設計し、画面に合わせて縮小表示） */
+.poster{width:1080px;height:1527px;background:var(--cream);position:relative;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 10px 40px rgba(0,0,0,.18);
+  background-image:radial-gradient(circle at 20px 20px,rgba(200,16,46,.07) 6px,transparent 7px);background-size:56px 56px}
+.poster.f45{height:1350px}
+.poster.f916{height:1920px}
+.head{background:var(--red);color:#fff;padding:46px 60px 40px;position:relative;
+  border-bottom:10px solid var(--gold)}
+.head .shop{font-size:30px;font-weight:900;letter-spacing:.2em;opacity:.95}
+.head .title{font-family:'Dela Gothic One',sans-serif;font-size:118px;line-height:1.05;margin-top:10px;letter-spacing:.02em}
+.head .title .m{font-size:150px;color:#ffe08a}
+.head .sub{font-size:34px;font-weight:700;margin-top:14px}
+.head .pekin{position:absolute;right:46px;top:30px;height:330px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15));transform:rotate(6deg)}
+.poster.f45 .head{padding:34px 56px 30px}.poster.f45 .head .title{font-size:100px}.poster.f45 .head .title .m{font-size:128px}.poster.f45 .head .pekin{height:280px}
+
+.notice{margin:26px 50px 0;background:#fff;border:6px solid var(--green);border-radius:34px;padding:22px 28px 22px 210px;position:relative;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+.notice img{position:absolute;left:24px;bottom:-6px;height:200px}
+.notice .big{font-size:46px;font-weight:900;color:var(--green);line-height:1.25}
+.notice .small{font-size:30px;font-weight:700;margin-top:6px}
+.notice.close{border-color:var(--red)}.notice.close .big{color:var(--red)}
+
+.cal{margin:26px 50px 0;background:#fff;border-radius:34px;padding:22px 26px 26px;box-shadow:0 6px 0 rgba(0,0,0,.06);flex:1;display:flex;flex-direction:column}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.dow div{text-align:center;font-size:32px;font-weight:900;padding:6px 0}
+.dow .sun{color:var(--red2)}.dow .sat{color:#2a6fdb}
+.grid{flex:1;grid-auto-rows:1fr;margin-top:6px}
+.day{border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#faf6ef;min-height:0}
+.day .n{font-size:50px;font-weight:900;line-height:1}
+.day.sun .n{color:var(--red2)}.day.sat .n{color:#2a6fdb}
+.day.empty{background:transparent}
+.day.off{background:var(--red)}
+.day.off .n{color:#fff}
+.day .lab{font-size:22px;font-weight:900;margin-top:6px;color:#fff;white-space:nowrap}
+.day.extra{background:#ff7b29}
+.day.open{background:#e3f6ea;border:4px solid var(--green)}
+.day.open .lab{color:var(--green)}
+.day.today::after{content:'';position:absolute;inset:-5px;border:4px dashed var(--gold);border-radius:26px}
+
+.info{margin:22px 50px 0;font-size:31px;font-weight:700;line-height:1.55}
+.info .row{display:flex;gap:14px;align-items:flex-start}
+.info .tag{flex:none;background:var(--red);color:#fff;border-radius:12px;padding:2px 14px;font-size:26px;margin-top:5px}
+.info .tag.g{background:var(--green)}.info .tag.o{background:#ff7b29}
+.foot{margin-top:22px;background:var(--ink);color:#fff;padding:24px 50px;display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:700}
+.foot .name{font-size:40px;font-weight:900;letter-spacing:.12em}
+.foot .right{text-align:right;line-height:1.45}
+.poster.f45 .info{font-size:28px}.poster.f45 .day .n{font-size:44px}
+
+.msg{padding:40px;text-align:center;color:#777}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .ctrl{display:none}
+  .stage{padding:0}
+  .fit{transform:scale(.7350) !important;width:auto !important;height:auto !important}
+  .poster{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="ctrl">
+  <button onclick="moveMonth(-1)">前の月</button>
+  <span class="ym" id="ymLabel"></span>
+  <button onclick="moveMonth(1)">次の月</button>
+  <span class="sep"></span>
+  <button data-f="a4" class="on" onclick="setFormat('a4')">店頭用 A4</button>
+  <button data-f="f45" onclick="setFormat('f45')">SNS用 4:5</button>
+  <button data-f="f916" onclick="setFormat('f916')">ストーリー 9:16</button>
+  <span class="sep"></span>
+  <button onclick="window.print()">印刷する</button>
+  <div class="note">シフト管理アプリの「設定」（定休・臨時休業・営業日）から自動で作っています。設定を変えると、このポスターも自動で変わります。</div>
+</div>
+<div class="stage"><div class="fit" id="fit"><div class="poster" id="poster"><div class="msg">読み込み中…</div></div></div></div>
+
+<script>
+(function(){
+  var FB_URL='https://pekin-shift-default-rtdb.asia-southeast1.firebasedatabase.app/pekin/db/pekin_settings.json';
+  var DOW=['日','月','火','水','木','金','土'];
+  var S={defaultClosedDays:[2,3],specialDates:{},closedDaySchedule:[]};
+  var now=new Date();
+  var Y=now.getFullYear(),M=now.getMonth();
+  var FMT='a4';
+  /* URLで月と形を指定できる（例 ?ym=2026-12&f=f45） */
+  try{var q=new URLSearchParams(location.search);
+    if(/^\d{4}-\d{2}$/.test(q.get('ym')||'')){Y=+q.get('ym').slice(0,4);M=+q.get('ym').slice(5)-1;}
+    if(['a4','f45','f916'].indexOf(q.get('f'))!==-1)FMT=q.get('f');}catch(e){}
+
+  function key(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+  function parseKey(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+  function md(k){var t=parseKey(k);return (t.getMonth()+1)+'月'+t.getDate()+'日';}
+  function mdw(k){var t=parseKey(k);return (t.getMonth()+1)+'/'+t.getDate()+'('+DOW[t.getDay()]+')';}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function dayNames(a){a=(a||[]).slice().sort();return a.length?a.map(function(d){return DOW[d];}).join('・')+'曜日':'なし';}
+
+  /* シフト管理アプリと同じ判定：その日以前で一番新しい有効な定休の行 */
+  function active(){return (S.closedDaySchedule||[]).filter(function(e){return e&&!e.canceled&&typeof e.from==='string'&&Array.isArray(e.days);})
+    .slice().sort(function(a,b){return a.from<b.from?-1:(a.from>b.from?1:0);});}
+  function closedDows(k){var r=null,a=active();for(var i=0;i<a.length;i++){if(a[i].from<=k)r=a[i].days;else break;}return r||S.defaultClosedDays||[2,3];}
+  function status(y,m,d){
+    var k=key(y,m,d),dow=new Date(y,m,d).getDay(),sp=(S.specialDates||{})[k],reg=closedDows(k).indexOf(dow)!==-1;
+    if(sp&&sp.type==='open')return reg?{t:'open',lab:'営業します'}:{t:'normal'};
+    if(sp)return {t:'extra',lab:(sp.label&&sp.label.length>=2&&sp.label.length<=5)?sp.label:'おやすみ'};
+    if(reg)return {t:'off',lab:'おやすみ'};
+    return {t:'normal'};
+  }
+
+  /* その月の定休の説明（月の途中で変わる場合も） */
+  function regularText(){
+    var last=new Date(Y,M+1,0).getDate(),segs=[],cur=null;
+    for(var d=1;d<=last;d++){var k=key(Y,M,d),ds=JSON.stringify(closedDows(k).slice().sort());
+      if(!cur||cur.ds!==ds){cur={ds:ds,days:closedDows(k),from:k,to:k};segs.push(cur);}else cur.to=k;}
+    if(segs.length===1)return '毎週 '+dayNames(segs[0].days);
+    return segs.map(function(s,i){
+      return (i===segs.length-1?md(s.from)+'から':md(s.from)+'〜'+md(s.to))+'は 毎週 '+dayNames(s.days);
+    }).join('、');
+  }
+
+  /* 定休の切り替えのお知らせ（表示する月か翌月に始まる変更） */
+  function changeNotice(){
+    var start=key(Y,M,1),end=key(Y,M+2,0),a=active();
+    for(var i=0;i<a.length;i++){var e=a[i];
+      if(e.from<start||e.from>end)continue;
+      var prev=closedDows(key(parseKey(e.from).getFullYear(),parseKey(e.from).getMonth(),parseKey(e.from).getDate()-1));
+      var opened=prev.filter(function(x){return e.days.indexOf(x)===-1;}),closed=e.days.filter(function(x){return prev.indexOf(x)===-1;});
+      if(!opened.length&&!closed.length)continue;
+      var t=parseKey(e.from),head=md(e.from)+'('+DOW[t.getDay()]+')から';
+      if(opened.length&&!closed.length)return {cls:'',img:'pekin_banzai.png',big:head+' '+dayNames(opened)+'も営業します！',small:'定休日は 毎週 '+dayNames(e.days)+' になります'};
+      return {cls:'close',img:'pekin_gyoza.png',big:head+' 定休日が変わります',small:'定休日は 毎週 '+dayNames(e.days)+' になります'};
+    }
+    return null;
+  }
+
+  function groupDates(list){/* 連続した日はまとめる */
+    var out=[],i=0;while(i<list.length){var j=i;while(j+1<list.length&&(parseKey(list[j+1].k)-parseKey(list[j].k))===86400000)j++;
+      out.push(i===j?mdw(list[i].k):mdw(list[i].k)+'〜'+mdw(list[j].k));i=j+1;}return out;}
+
+  function render(){
+    document.getElementById('ymLabel').textContent=Y+'年'+(M+1)+'月';
+    document.querySelectorAll('.ctrl [data-f]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===FMT);});
+    var p=document.getElementById('poster');
+    p.className='poster'+(FMT==='a4'?'':' '+FMT);
+    var first=new Date(Y,M,1).getDay(),last=new Date(Y,M+1,0).getDate();
+    var today=key(now.getFullYear(),now.getMonth(),now.getDate());
+    var cells='',extras=[],opens=[];
+    for(var e=0;e<first;e++)cells+='<div class="day empty"></div>';
+    for(var d=1;d<=last;d++){var st=status(Y,M,d),dow=new Date(Y,M,d).getDay(),k=key(Y,M,d);
+      var c='day'+(dow===0?' sun':'')+(dow===6?' sat':'')+(st.t==='off'?' off':'')+(st.t==='extra'?' off extra':'')+(st.t==='open'?' open':'')+(k===today?' today':'');
+      cells+='<div class="'+c+'"><div class="n">'+d+'</div>'+(st.lab?'<div class="lab">'+esc(st.lab)+'</div>':'')+'</div>';
+      if(st.t==='extra')extras.push({k:k,lab:st.lab});if(st.t==='open')opens.push({k:k,lab:''});}
+    var n=changeNotice();
+    var html='<div class="head"><div class="shop">海鮮餃子 北京</div>'
+      +'<div class="title"><span class="m">'+(M+1)+'</span>月のおやすみ</div>'
+      +'<div class="sub">'+Y+'年'+(M+1)+'月　ご来店の前にチェックしてね！</div>'
+      +'<img class="pekin" src="img/pekin_oyasumi.png" alt=""></div>';
+    if(n)html+='<div class="notice '+n.cls+'"><img src="img/'+n.img+'" alt=""><div class="big">'+esc(n.big)+'</div><div class="small">'+esc(n.small)+'</div></div>';
+    html+='<div class="cal"><div class="dow">'+DOW.map(function(w,i){return '<div class="'+(i===0?'sun':i===6?'sat':'')+'">'+w+'</div>';}).join('')+'</div>'
+      +'<div class="grid">'+cells+'</div></div>';
+    html+='<div class="info"><div class="row"><span class="tag">定休日</span><span>'+esc(regularText())+'</span></div>';
+    if(extras.length)html+='<div class="row"><span class="tag o">臨時休業</span><span>'+esc(groupDates(extras).join('、'))+'</span></div>';
+    if(opens.length)html+='<div class="row"><span class="tag g">特別営業</span><span>'+esc(groupDates(opens).join('、'))+'</span></div>';
+    html+='</div><div class="foot"><div class="name">海鮮餃子 北京</div><div class="right">枚方市宮之阪1-19-2　TEL 072-849-0433<br>最新のおやすみは gyozapekin.com で</div></div>';
+    p.innerHTML=html;
+    fit();
+  }
+  function fit(){
+    var p=document.getElementById('poster'),f=document.getElementById('fit');
+    var w=p.offsetWidth,h=p.offsetHeight,avail=Math.min(window.innerWidth-20,1080);
+    var s=Math.min(1,avail/w);
+    f.style.transform='scale('+s+')';f.style.width=(w*s)+'px';f.style.height=(h*s)+'px';
+  }
+  window.moveMonth=function(dlt){M+=dlt;if(M<0){M=11;Y--;}if(M>11){M=0;Y++;}render();};
+  window.setFormat=function(f){FMT=f;render();};
+  window.addEventListener('resize',fit);
+
+  function apply(data){
+    var s=data;
+    if(s&&typeof s==='object'&&s.pekin_settings)s=s.pekin_settings;
+    if(typeof s==='string'){try{s=JSON.parse(s);}catch(e){s={};}}
+    if(s&&typeof s==='object'){
+      if(Array.isArray(s.defaultClosedDays))S.defaultClosedDays=s.defaultClosedDays;
+      if(s.specialDates&&typeof s.specialDates==='object')S.specialDates=s.specialDates;
+      if(Array.isArray(s.closedDaySchedule))S.closedDaySchedule=s.closedDaySchedule;
+    }
+    render();
+  }
+  window.__yasumi={status:status,regularText:regularText,changeNotice:changeNotice,apply:apply,setYM:function(y,m){Y=y;M=m;render();}};
+  fetch(FB_URL,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(apply)
+    .catch(function(){fetch('/shift/db.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(apply).catch(function(){render();});});
+})();
+</script>
+</body>
+</html>
