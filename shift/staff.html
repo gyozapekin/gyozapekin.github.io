@@ -461,6 +461,26 @@ function getSettings(){
   try{return Object.assign({},def,JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}'));}
   catch(e){return def;}
 }
+/* ════════════════════════════════════════
+   定休スケジュール（適用開始日つき・予約・ログ） 2026-11-28
+   s.closedDaySchedule=[{id,from:'YYYY-MM-DD',days:[0-6],createdAt,createdBy,
+                         canceled?,canceledAt?,canceledBy?}]
+   各日付は「その日以前で一番新しい有効な行」の曜日で判定する。
+   行が1つも無いときは従来どおり defaultClosedDays を使う。
+   s.closedDayLog=[{at,by,action,text}] 変更・予約・取り消しの記録（消さない）
+════════════════════════════════════════ */
+const CDS_BASE_FROM='1900-01-01';
+function todayKey(){const t=new Date();return dKey(t.getFullYear(),t.getMonth(),t.getDate());}
+function activeSchedule(s){
+  return (s.closedDaySchedule||[])
+    .filter(e=>e&&!e.canceled&&typeof e.from==='string'&&Array.isArray(e.days))
+    .slice().sort((a,b)=>a.from<b.from?-1:(a.from>b.from?1:0));
+}
+function closedDowsAt(s,k){
+  let r=null;
+  for(const e of activeSchedule(s)){if(e.from<=k)r=e.days;else break;}
+  return r||(s.defaultClosedDays||[2,3]);
+}
 function isClosedDay(y,m,d){
   const s=getSettings();
   const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -468,7 +488,7 @@ function isClosedDay(y,m,d){
     if(s.specialDates[k].type==='open')return false; // 定休日の営業例外
     return true;
   }
-  return (s.defaultClosedDays||[2,3]).includes(new Date(y,m,d).getDay());
+  return closedDowsAt(s,k).includes(new Date(y,m,d).getDay());
 }
 function getClosedLabel(y,m,d){
   const s=getSettings();
@@ -486,6 +506,23 @@ function loadAvail(y,m){return JSON.parse(localStorage.getItem(availKey(y,m))||'
 function saveAvail(y,m,data){
   const key=availKey(y,m);
   const json=JSON.stringify(data);
+  /* 変更ログ：自分の希望の変わった日を記録する（FB_NS/_log） */
+  try{
+    const prev=(JSON.parse(localStorage.getItem(key)||'{}')||{})[sess.userId]||{};
+    const cur=data[sess.userId]||{};
+    const L={ok:'出勤可',off:'休み希望',maybe:'調整可','':'未選択'};
+    const W=['日','月','火','水','木','金','土'];
+    const lines=[];
+    [...new Set([...Object.keys(prev),...Object.keys(cur)])].sort().forEach(k=>{
+      ['lunch','dinner'].forEach(sl=>{
+        const a=(prev[k]&&prev[k][sl])||'',b=(cur[k]&&cur[k][sl])||'';
+        if(a!==b){const p=k.split('-').map(Number);lines.push(`${p[1]}/${p[2]}(${W[new Date(p[0],p[1]-1,p[2]).getDay()]}) ${sl==='lunch'?'昼':'夜'}：${L[a]||a} を ${L[b]||b} に`);}
+      });
+    });
+    const now=new Date(),lym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    _fbDb.ref(FB_NS+'/_log/'+lym).push({at:Date.now(),by:sess.name||'',byId:sess.userId||'',type:'avail',target:key.slice(-7),
+      text:`${y}年${m+1}月の希望を提出（変更${lines.length}か所）`,detail:lines.slice(0,300)}).catch(()=>{});
+  }catch(e){console.warn('avail log failed',e);}
   localStorage.setItem(key,json);
   /* Firebaseには自分のサブパスのみ書き込む（他人の希望を上書きしないため） */
   try{

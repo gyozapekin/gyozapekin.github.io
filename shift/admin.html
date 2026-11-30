@@ -350,6 +350,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <button class="tab" onclick="switchTab('settings')">⚙ 設定</button>
   <button class="tab" onclick="switchTab('template')">📋 テンプレート</button>
   <button class="tab" onclick="switchTab('stats')">📈 統計</button>
+  <button class="tab" onclick="switchTab('history')">履歴・バックアップ</button>
 </div>
 
 <!-- PANEL: SHIFT MANAGEMENT -->
@@ -464,14 +465,28 @@ document.addEventListener('DOMContentLoaded',function(){
 <!-- PANEL: SETTINGS -->
 <div class="panel" id="panel-settings">
   <div class="sec">
-    <div class="sec-head">⚙ 定休日の曜日設定</div>
+    <div class="sec-head">⚙ 定休日の曜日設定（いつからを指定）</div>
     <div class="sec-body">
       <p style="font-size:.83em;color:#475569;margin-bottom:14px">
-        毎週の定休曜日を設定します。選択した曜日が自動的に定休日になります。<br>
-        <span style="color:#94a3b8;font-size:.9em">（デフォルト：火曜・水曜）</span>
+        定休曜日は「いつから」を付けて登録します。それより前の日の定休は、そのときの設定のまま記録に残ります。<br>
+        未来の日付を入れると予約になり、その日から自動で切り替わります。入力済みのシフト・希望はそのまま残ります。
       </p>
-      <div id="closedDayChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px"></div>
-      <button class="cbtn cbtn-red" onclick="saveClosedDays()">💾 保存する</button>
+      <div id="cdsCurrent" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.88em"></div>
+      <div id="cdsTable" style="margin-bottom:16px"></div>
+      <div id="cdsForm" style="border:1.5px solid #fecaca;border-radius:10px;padding:12px;margin-bottom:14px">
+        <div id="cdsFormTitle" style="font-weight:700;margin-bottom:10px">新しい定休を登録・予約する</div>
+        <label style="display:block;font-size:.85em;margin-bottom:10px">適用開始日（この日から）
+          <input type="date" id="cdsFrom" style="margin-left:6px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px">
+        </label>
+        <div style="font-size:.85em;margin-bottom:6px">定休にする曜日（どれも選ばなければ毎日営業）</div>
+        <div id="closedDayChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
+        <button class="cbtn cbtn-red" onclick="saveClosedDays()">この内容で登録する</button>
+        <button id="cdsCancelEdit" class="cbtn cbtn-outline" style="display:none;margin-left:6px" onclick="cdsResetForm()">修正をやめる</button>
+      </div>
+      <details>
+        <summary style="cursor:pointer;font-weight:700;font-size:.88em">変更の記録（ログ）</summary>
+        <div id="cdsLog" style="margin-top:8px"></div>
+      </details>
     </div>
   </div>
 
@@ -541,6 +556,67 @@ document.addEventListener('DOMContentLoaded',function(){
     「今月に反映」ボタンで <strong style="color:#374151">シフト管理</strong> タブにテンプレートが下書きとして反映されます。
   </p>
   <div id="templatePanelBody"></div>
+</div>
+
+<!-- PANEL: HISTORY / BACKUP -->
+<div class="panel" id="panel-history">
+  <div class="sec">
+    <div class="sec-head">変更履歴（ログ）</div>
+    <div class="sec-body">
+      <p style="font-size:.83em;color:#475569;margin-bottom:10px">
+        シフトの入れ替え・公開・希望の提出・設定やスタッフの変更を、日時と名前つきで記録しています。記録は消せません。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:.85em">
+        <select id="histMonth" onchange="_renderHistList()" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px"></select>
+        <select id="histType" onchange="_renderHistList()" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px">
+          <option value="">すべて</option><option value="shift">シフト</option><option value="publish">公開</option>
+          <option value="avail">希望</option><option value="settings">設定</option><option value="users">スタッフ</option>
+          <option value="template">テンプレート</option><option value="restore">復元</option><option value="backup">バックアップ</option>
+        </select>
+        <input id="histFilter" oninput="_renderHistList()" placeholder="名前や日付で絞り込み（例：ひろせ、12/9）" style="flex:1;min-width:180px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px">
+        <button class="cbtn cbtn-outline" onclick="renderHistoryPanel()">最新にする</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head">バックアップ</div>
+    <div class="sec-body" style="font-size:.86em;line-height:1.7">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+        <strong>自動バックアップ</strong>：毎日深夜に、シフト・希望・設定・変更履歴を丸ごと保存しています。<br>
+        保存先：GitHubの非公開リポジトリ <strong>gyozapekin/pekin-shift-backup</strong>（gyozapekin のアカウントでログインして見ます）<br>
+        残し方：毎日の分は30日、毎週の分は1年、毎月の分はずっと残ります。
+      </div>
+      <button class="cbtn cbtn-blue" onclick="downloadBackupNow()">今すぐバックアップをファイルに保存する</button>
+      <span style="color:#64748b;margin-left:6px">大きな変更の前に控えを取るときに使います</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head" style="background:#991b1b">バックアップから戻す（管理者のみ）</div>
+    <div class="sec-body" style="font-size:.86em;line-height:1.7">
+      <p style="color:#475569;margin-bottom:8px">
+        1. バックアップのファイルを選ぶ　2. 戻す月と中身を選ぶ　3. 違いを確認して戻す。<br>
+        月ごとに戻すので、ほかの月の入力はそのままです。戻す直前の状態は自動で保存し、あとで取り消せます。
+      </p>
+      <input type="file" accept=".json,application/json" onchange="onRestoreFile(this)">
+      <div id="restoreInfo" style="color:#64748b;margin-top:6px"></div>
+      <div id="restoreStep2" style="display:none;margin-top:10px">
+        <label>戻す月：<select id="restoreMonth" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px"></select></label>
+        <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:12px">
+          <label><input type="checkbox" id="rsShift" checked> シフト（下書き）</label>
+          <label><input type="checkbox" id="rsPub" checked> 公開中のシフト</label>
+          <label><input type="checkbox" id="rsAvail"> 希望</label>
+          <label><input type="checkbox" id="rsSettings"> 設定（定休・休業日・締切）</label>
+        </div>
+        <button class="cbtn cbtn-outline" onclick="previewRestore()">違いを確認する</button>
+        <div id="restorePreview" style="margin-top:10px"></div>
+      </div>
+      <div style="margin-top:16px;font-weight:700">これまでの復元（取り消しができます）</div>
+      <div id="restorePoints"></div>
+    </div>
+  </div>
 </div>
 
 <div class="panel" id="panel-stats">
@@ -946,6 +1022,7 @@ function getUsers(){
 }
 function saveUsers(u){
   const json=JSON.stringify(u);
+  try{const d=_usersDiffLines(_parseMaybe(localStorage.getItem('pekin_users')),u);if(d.length)writeLog('users','','スタッフ情報を変更',d);}catch(e){}
   localStorage.setItem('pekin_users',json);
   _syncKeyToFirebase('pekin_users',json);
 }
@@ -990,11 +1067,33 @@ function getSettings(){
 }
 function saveSettings(s){
   const json=JSON.stringify(s);
+  try{const _o=_parseMaybe(localStorage.getItem(SETTINGS_KEY));const d=_settingsDiffLines(_o,s);if(d.length)writeLog('settings','','設定を変更',d);}catch(e){}
   localStorage.setItem(SETTINGS_KEY,json);
   _syncKeyToFirebase(SETTINGS_KEY,json);
 }
 
 const dKey=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+/* ════════════════════════════════════════
+   定休スケジュール（適用開始日つき・予約・ログ） 2026-11-28
+   s.closedDaySchedule=[{id,from:'YYYY-MM-DD',days:[0-6],createdAt,createdBy,
+                         canceled?,canceledAt?,canceledBy?}]
+   各日付は「その日以前で一番新しい有効な行」の曜日で判定する。
+   行が1つも無いときは従来どおり defaultClosedDays を使う。
+   s.closedDayLog=[{at,by,action,text}] 変更・予約・取り消しの記録（消さない）
+════════════════════════════════════════ */
+const CDS_BASE_FROM='1900-01-01';
+function todayKey(){const t=new Date();return dKey(t.getFullYear(),t.getMonth(),t.getDate());}
+function activeSchedule(s){
+  return (s.closedDaySchedule||[])
+    .filter(e=>e&&!e.canceled&&typeof e.from==='string'&&Array.isArray(e.days))
+    .slice().sort((a,b)=>a.from<b.from?-1:(a.from>b.from?1:0));
+}
+function closedDowsAt(s,k){
+  let r=null;
+  for(const e of activeSchedule(s)){if(e.from<=k)r=e.days;else break;}
+  return r||(s.defaultClosedDays||[2,3]);
+}
 
 /* Returns true if the given date is a closed day (regular or special)
    type:'open' in specialDates = force-open exception, NOT closed */
@@ -1005,14 +1104,16 @@ function isClosedDay(y,m,d){
     if(s.specialDates[k].type==='open')return false; // 営業例外
     return true;
   }
-  return (s.defaultClosedDays||[2,3]).includes(new Date(y,m,d).getDay());
+  return closedDowsAt(s,k).includes(new Date(y,m,d).getDay());
 }
 
 /* Returns true if this day is a forced-open exception */
 function isOpenOverride(y,m,d){
   const s=getSettings();
   const k=dKey(y,m,d);
-  return !!(s.specialDates&&s.specialDates[k]&&s.specialDates[k].type==='open');
+  if(!(s.specialDates&&s.specialDates[k]&&s.specialDates[k].type==='open'))return false;
+  /* 定休スケジュール上もともと営業日なら、例外ではなく通常営業として表示する */
+  return closedDowsAt(s,k).includes(new Date(y,m,d).getDay());
 }
 
 /* Returns closed info object or null */
@@ -1023,7 +1124,7 @@ function getClosedInfo(y,m,d){
     if(s.specialDates[k].type==='open')return null; // 営業例外 → closed扱いしない
     return s.specialDates[k];
   }
-  if((s.defaultClosedDays||[2,3]).includes(new Date(y,m,d).getDay()))
+  if(closedDowsAt(s,k).includes(new Date(y,m,d).getDay()))
     return {type:'regular',label:'定 休 日'};
   return null;
 }
@@ -1052,6 +1153,8 @@ function loadShift(){
 function saveShift(){
   const json=JSON.stringify(shiftData);
   const k=shiftKey();
+  const _prev=localStorage.getItem(k);
+  if(_prev!==json){try{const d=shiftDiffLines(_parseMaybe(_prev),shiftData);if(d.length)writeLog('shift',k.slice(-7),`${_ymJa(k.slice(-7))}のシフトを変更（${d.length}か所）`,d);}catch(e){}}
   localStorage.setItem(k,json);
   _syncKeyToFirebase(k,json);  /* ← Firebaseに即同期（再ログインで消えないように） */
 }
@@ -1173,6 +1276,7 @@ function publishShift(){
   meta.publishedBy=(typeof sess!=='undefined'&&sess&&sess.userId)||'admin';
   meta.publishedByName=(typeof sess!=='undefined'&&sess&&sess.name)||'';
   saveMeta(meta);
+  writeLog('publish',`${Y}-${String(M+1).padStart(2,'0')}`,`${Y}年${M+1}月のシフトを${already?'再公開':'公開'}`);
   updatePublishStatus();
   showUpdateToast(already?'🔄 シフトを再公開しました':'📱 公開しました');
 }
@@ -1188,6 +1292,7 @@ function unpublishShift(){
   const meta=getMeta();
   delete meta.publishedAt;delete meta.publishedBy;delete meta.publishedByName;
   saveMeta(meta);
+  writeLog('unpublish',`${Y}-${String(M+1).padStart(2,'0')}`,`${Y}年${M+1}月のシフトを未公開に戻した`);
   updatePublishStatus();
   showUpdateToast('↩ 未公開に戻しました');
 }
@@ -2094,12 +2199,57 @@ function resetDeadline(ym){
   showUpdateToast(`↩ ${ym}をデフォルト締切に戻しました`);
 }
 
-function renderSettingsPanel(){
-  const s=getSettings();
-  closedDaySelection=[...(s.defaultClosedDays||[2,3])];
+/* ── 定休スケジュールの設定画面（適用開始日つき・予約・取り消し・ログ） ── */
+let cdsEditingId=null;
+/* 確認・お知らせは画面内に表示する（ブラウザによっては confirm/alert が出ないため） */
+function _cdsDialog(msg,withCancel){
+  return new Promise(res=>{
+    const ov=document.createElement('div');
+    ov.id='cdsDialog';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
+    const box=document.createElement('div');
+    box.style.cssText='background:#fff;border-radius:12px;max-width:440px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.9em;line-height:1.7;color:#0f172a';
+    const p=document.createElement('div');p.style.whiteSpace='pre-wrap';p.textContent=msg;
+    const bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;gap:8px;margin-top:16px';
+    const close=v=>{ov.remove();res(v);};
+    if(withCancel){const c=document.createElement('button');c.className='cbtn cbtn-outline';c.textContent='やめる';c.id='cdsDialogNo';c.onclick=()=>close(false);bar.appendChild(c);}
+    const ok=document.createElement('button');ok.className='cbtn cbtn-red';ok.textContent=withCancel?'はい':'OK';ok.id='cdsDialogOk';ok.onclick=()=>close(true);bar.appendChild(ok);
+    box.appendChild(p);box.appendChild(bar);ov.appendChild(box);document.body.appendChild(ov);
+    try{ok.focus();}catch(e){}
+  });
+}
+function _cdsAsk(m){return _cdsDialog(m,true);}
+function _cdsNotice(m){return _cdsDialog(m,false);}
+function _cdsUser(){return (typeof sess!=='undefined'&&sess&&sess.name)||'管理者';}
+function _cdsEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function _cdsDays(days){
+  const a=(days||[]).slice().sort((x,y)=>x-y);
+  return a.length?a.map(i=>DOW_NAMES[i]).join('・'):'なし（毎日営業）';
+}
+function _cdsFmt(k){
+  if(k===CDS_BASE_FROM)return '最初から';
+  const p=String(k).split('-').map(Number);
+  return `${p[0]}年${p[1]}月${p[2]}日`;
+}
+function _cdsPrevDay(k){const p=k.split('-').map(Number);const t=new Date(p[0],p[1]-1,p[2]-1);return dKey(t.getFullYear(),t.getMonth(),t.getDate());}
+function _cdsFmtAt(iso){
+  try{const t=new Date(iso);return `${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;}
+  catch(e){return iso||'';}
+}
+/* はじめて使うとき、これまでの定休（defaultClosedDays）を「最初から」の行として残す */
+function _cdsEnsureBase(s){
+  if(!Array.isArray(s.closedDaySchedule))s.closedDaySchedule=[];
+  if(!s.closedDaySchedule.some(e=>e&&e.from===CDS_BASE_FROM)){
+    s.closedDaySchedule.unshift({id:'base',from:CDS_BASE_FROM,days:(s.defaultClosedDays||[2,3]).slice(),
+      createdAt:new Date().toISOString(),createdBy:'これまでの設定'});
+  }
+  if(!Array.isArray(s.closedDayLog))s.closedDayLog=[];
+}
+function _cdsLog(s,action,text){s.closedDayLog.push({at:new Date().toISOString(),by:_cdsUser(),action,text});}
 
-  /* Day-of-week chips */
+function _cdsRenderChips(){
   const chips=document.getElementById('closedDayChips');
+  if(!chips)return;
   chips.innerHTML='';
   DOW_NAMES.forEach((name,i)=>{
     const lbl=document.createElement('label');
@@ -2114,17 +2264,194 @@ function renderSettingsPanel(){
     lbl.appendChild(cb);lbl.appendChild(document.createTextNode(name));
     chips.appendChild(lbl);
   });
+}
 
+function renderClosedDaySchedule(){
+  const s=getSettings();
+  const today=todayKey();
+  const active=activeSchedule(s);
+  const rows=(Array.isArray(s.closedDaySchedule)&&s.closedDaySchedule.length)
+    ?s.closedDaySchedule.slice()
+    :[{id:'base',from:CDS_BASE_FROM,days:(s.defaultClosedDays||[2,3]).slice(),createdBy:'これまでの設定',_virtual:true}];
+  const effActive=active.length?active:rows;
+  const curEntry=effActive.filter(e=>e.from<=today).pop();
+  const nextEntry=effActive.find(e=>e.from>today);
+
+  /* 今の定休と次の切り替え */
+  const cur=document.getElementById('cdsCurrent');
+  if(cur){
+    let h=`<div style="font-weight:700;color:#0f172a">今日の定休：${_cdsEsc(_cdsDays(closedDowsAt(s,today)))}</div>`;
+    h+=nextEntry
+      ?`<div style="margin-top:4px;color:#1d4ed8">次の切り替え（予約中）：${_cdsEsc(_cdsFmt(nextEntry.from))}から ${_cdsEsc(_cdsDays(nextEntry.days))}</div>`
+      :`<div style="margin-top:4px;color:#64748b">予約中の切り替えはありません</div>`;
+    cur.innerHTML=h;
+  }
+
+  /* 一覧（取り消しも含めて全部表示。記録は消さない） */
+  rows.sort((a,b)=>a.from<b.from?-1:(a.from>b.from?1:((a.createdAt||'')<(b.createdAt||'')?-1:1)));
+  const tbl=document.getElementById('cdsTable');
+  if(tbl){
+    let h='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.82em">'
+      +'<thead><tr style="background:#f1f5f9;text-align:left">'
+      +'<th style="padding:6px">期間</th><th style="padding:6px">定休曜日</th><th style="padding:6px">状態</th>'
+      +'<th style="padding:6px">登録</th><th style="padding:6px">操作</th></tr></thead><tbody>';
+    rows.forEach(e=>{
+      let status,color;
+      if(e.canceled){status='取り消し';color='#94a3b8';}
+      else if(e.from>today){status='予約中';color='#1d4ed8';}
+      else if(curEntry&&curEntry.id===e.id){status='適用中';color='#15803d';}
+      else{status='適用済み';color='#475569';}
+      /* 期間：この行の開始日 〜 次の有効な行の前日 */
+      let period=_cdsFmt(e.from)+(e.from===CDS_BASE_FROM?'':'から');
+      if(!e.canceled){
+        const nx=effActive.find(x=>x.from>e.from);
+        if(nx)period+=` 〜 ${_cdsFmt(_cdsPrevDay(nx.from))}まで`;
+      }
+      const canChange=!e._virtual&&e.from!==CDS_BASE_FROM&&e.from>=today;
+      let ops='';
+      if(canChange&&!e.canceled){
+        if(e.from>today)ops+=`<button class="cbtn cbtn-outline" style="margin:2px;padding:4px 9px" onclick="cdsEdit('${_cdsEsc(e.id)}')">修正</button>`;
+        ops+=`<button class="cbtn cbtn-outline" style="margin:2px;padding:4px 9px" onclick="cdsCancel('${_cdsEsc(e.id)}')">取り消し</button>`;
+      }else if(canChange&&e.canceled){
+        ops+=`<button class="cbtn cbtn-outline" style="margin:2px;padding:4px 9px" onclick="cdsRestore('${_cdsEsc(e.id)}')">元に戻す</button>`;
+      }
+      const reg=e._virtual?'これまでの設定':`${_cdsEsc(e.createdBy||'')}${e.createdAt?' '+_cdsEsc(_cdsFmtAt(e.createdAt)):''}`;
+      const cancelNote=e.canceled?`<div style="font-size:.85em;color:#94a3b8">${_cdsEsc(e.cancelReason||'取り消し')}：${_cdsEsc(e.canceledBy||'')} ${_cdsEsc(_cdsFmtAt(e.canceledAt))}</div>`:'';
+      const strike=e.canceled?'text-decoration:line-through;':'';
+      h+=`<tr style="border-bottom:1px solid #e2e8f0;${e.canceled?'opacity:.6':''}">`
+        +`<td style="padding:6px;${strike}">${_cdsEsc(period)}</td>`
+        +`<td style="padding:6px;font-weight:700;${strike}">${_cdsEsc(_cdsDays(e.days))}</td>`
+        +`<td style="padding:6px;color:${color};font-weight:700">${status}${cancelNote}</td>`
+        +`<td style="padding:6px;color:#64748b">${reg}</td>`
+        +`<td style="padding:6px;white-space:nowrap">${ops}</td></tr>`;
+    });
+    h+='</tbody></table></div>';
+    tbl.innerHTML=h;
+  }
+
+  /* 変更の記録（新しい順） */
+  const lg=document.getElementById('cdsLog');
+  if(lg){
+    const logs=(s.closedDayLog||[]).slice().reverse();
+    lg.innerHTML=logs.length
+      ?logs.map(l=>`<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0;font-size:.82em">`
+          +`<span style="color:#64748b">${_cdsEsc(_cdsFmtAt(l.at))}　${_cdsEsc(l.by||'')}</span><br>${_cdsEsc(l.text||'')}</div>`).join('')
+      :'<div class="empty-state">まだ記録はありません</div>';
+  }
+
+  /* 入力欄 */
+  const fromEl=document.getElementById('cdsFrom');
+  if(fromEl){
+    fromEl.min=today;
+    if(!cdsEditingId&&!fromEl.value)fromEl.value=today;
+    /* 適用開始日を選んだら、曜日はその日に効いている定休から始める */
+    fromEl.onchange=()=>{
+      if(cdsEditingId)return;
+      const v=fromEl.value;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v)){closedDaySelection=[...closedDowsAt(getSettings(),v)];_cdsRenderChips();}
+    };
+  }
+  const ce=document.getElementById('cdsCancelEdit');
+  if(ce)ce.style.display=cdsEditingId?'inline-block':'none';
+  const st=document.getElementById('cdsFormTitle');
+  if(st)st.textContent=cdsEditingId?'予約を修正する':'新しい定休を登録・予約する';
+}
+
+function renderSettingsPanel(){
+  const s=getSettings();
+  if(!cdsEditingId)closedDaySelection=[...closedDowsAt(s,todayKey())];
+  _cdsRenderChips();
+  renderClosedDaySchedule();
   renderSpecialDateList();
   renderOpenExceptionList();
 }
 
-function saveClosedDays(){
-  const s=getSettings();
-  s.defaultClosedDays=closedDaySelection.slice().sort((a,b)=>a-b);
-  saveSettings(s);
-  alert('定休曜日の設定を保存しました。');
+function _cdsAfterSave(msg){
+  cdsEditingId=null;
+  const fromEl=document.getElementById('cdsFrom');if(fromEl)fromEl.value='';
   loadShift();render();
+  renderSettingsPanel();
+  if(typeof showUpdateToast==='function')showUpdateToast(msg);
+}
+
+async function saveClosedDays(){
+  const fromEl=document.getElementById('cdsFrom');
+  const from=fromEl?fromEl.value:'';
+  const today=todayKey();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)){_cdsNotice('適用開始日を選んでください。');return;}
+  if(from<today){_cdsNotice('適用開始日は今日以降の日付にしてください。\n過去の定休の記録を守るため、過去にさかのぼる変更はできません。');return;}
+  const days=closedDaySelection.slice().sort((a,b)=>a-b);
+  const s=getSettings();
+  _cdsEnsureBase(s);
+  const editing=cdsEditingId?s.closedDaySchedule.find(e=>e.id===cdsEditingId&&!e.canceled):null;
+  const prevDays=closedDowsAt(s,from);
+  const sameFrom=activeSchedule(s).filter(e=>e.from===from&&e.from!==CDS_BASE_FROM&&(!editing||e.id!==editing.id));
+  let msg=`${_cdsFmt(from)}から、定休日を「${_cdsDays(days)}」にします。`;
+  msg+=from>today?'\n予約として登録し、その日から自動で切り替わります。':'\n今日から切り替わります。';
+  msg+='\nそれより前の日の定休は変わりません。入力済みのシフト・希望もそのまま残ります。';
+  if(sameFrom.length)msg+=`\n同じ日に登録済みの「${_cdsDays(sameFrom[0].days)}」は取り消しになります（記録は残ります）。`;
+  if(!await _cdsAsk(msg))return;
+  const now=new Date().toISOString(),by=_cdsUser();
+  if(editing){editing.canceled=true;editing.canceledAt=now;editing.canceledBy=by;editing.cancelReason='修正のため置き換え';}
+  sameFrom.forEach(e=>{e.canceled=true;e.canceledAt=now;e.canceledBy=by;e.cancelReason='同じ日の登録で置き換え';});
+  s.closedDaySchedule.push({id:'cds_'+Date.now(),from,days,createdAt:now,createdBy:by});
+  if(editing){
+    _cdsLog(s,'edit',`予約を修正：${_cdsFmt(editing.from)}から「${_cdsDays(editing.days)}」 を ${_cdsFmt(from)}から「${_cdsDays(days)}」 に変更`);
+  }else{
+    _cdsLog(s,from>today?'reserve':'add',`${from>today?'予約':'登録'}：${_cdsFmt(from)}から 定休「${_cdsDays(prevDays)}」 を 「${_cdsDays(days)}」 に変更`);
+  }
+  saveSettings(s);
+  _cdsAfterSave(from>today?'定休の変更を予約しました':'定休の変更を登録しました');
+}
+
+async function cdsEdit(id){
+  const s=getSettings();
+  const e=(s.closedDaySchedule||[]).find(x=>x.id===id&&!x.canceled);
+  if(!e)return;
+  if(e.from<=todayKey()){_cdsNotice('すでに始まっている定休は修正できません。新しく登録してください。');return;}
+  cdsEditingId=id;
+  closedDaySelection=e.days.slice();
+  const fromEl=document.getElementById('cdsFrom');if(fromEl)fromEl.value=e.from;
+  _cdsRenderChips();
+  renderClosedDaySchedule();
+  const f=document.getElementById('cdsForm');if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function cdsResetForm(){
+  cdsEditingId=null;
+  const fromEl=document.getElementById('cdsFrom');if(fromEl)fromEl.value='';
+  renderSettingsPanel();
+}
+async function cdsCancel(id){
+  const s=getSettings();
+  _cdsEnsureBase(s);
+  const e=s.closedDaySchedule.find(x=>x.id===id);
+  if(!e||e.canceled)return;
+  if(e.from===CDS_BASE_FROM||e.from<todayKey()){_cdsNotice('すでに始まっている定休は取り消せません。');return;}
+  if(!await _cdsAsk(`${_cdsFmt(e.from)}からの「${_cdsDays(e.days)}」を取り消しますか？\n取り消した記録はログに残り、「元に戻す」で戻せます。`))return;
+  const now=new Date().toISOString();
+  e.canceled=true;e.canceledAt=now;e.canceledBy=_cdsUser();e.cancelReason='取り消し';
+  _cdsLog(s,'cancel',`取り消し：${_cdsFmt(e.from)}から「${_cdsDays(e.days)}」`);
+  if(cdsEditingId===id)cdsEditingId=null;
+  saveSettings(s);
+  _cdsAfterSave('定休の予約を取り消しました');
+}
+async function cdsRestore(id){
+  const s=getSettings();
+  _cdsEnsureBase(s);
+  const e=s.closedDaySchedule.find(x=>x.id===id);
+  if(!e||!e.canceled)return;
+  if(e.from<todayKey()){_cdsNotice('開始日が過ぎているため元に戻せません。新しく登録してください。');return;}
+  const clash=activeSchedule(s).filter(x=>x.from===e.from&&x.from!==CDS_BASE_FROM);
+  let msg=`${_cdsFmt(e.from)}からの「${_cdsDays(e.days)}」を元に戻しますか？`;
+  if(clash.length)msg+=`\n同じ日に登録済みの「${_cdsDays(clash[0].days)}」は取り消しになります（記録は残ります）。`;
+  if(!await _cdsAsk(msg))return;
+  const now=new Date().toISOString(),by=_cdsUser();
+  clash.forEach(x=>{x.canceled=true;x.canceledAt=now;x.canceledBy=by;x.cancelReason='元に戻した登録で置き換え';});
+  e.canceled=false;e.restoredAt=now;e.restoredBy=by;
+  delete e.cancelReason;
+  _cdsLog(s,'restore',`元に戻す：${_cdsFmt(e.from)}から「${_cdsDays(e.days)}」`);
+  saveSettings(s);
+  _cdsAfterSave('定休の予約を元に戻しました');
 }
 
 /* Special dates list */
@@ -2201,13 +2528,14 @@ function renderOpenExceptionList(){
   list.innerHTML=entries.map(([k])=>{
     const [y,m,d]=k.split('-').map(Number);
     const dow=new Date(y,m-1,d).getDay();
-    return `<div class="open-ex-row">
+    const needed=closedDowsAt(s,k).includes(dow);
+    return `<div class="open-ex-row"${needed?'':' style="opacity:.6"'}>
       <div>
         <span style="background:#dbeafe;color:#1d4ed8;font-size:.72em;padding:2px 8px;border-radius:10px;font-weight:600;margin-right:6px">営業</span>
         <strong>${y}年${m}月${d}日（${DOW_NAMES[dow]}）</strong>
-        <span style="font-size:.8em;color:#94a3b8;margin-left:6px">本来は定休日</span>
+        <span style="font-size:.8em;color:#94a3b8;margin-left:6px">${needed?'本来は定休日':'定休の変更で通常営業日になったため、この登録は使われていません'}</span>
       </div>
-      <button class="act-btn del" onclick="deleteOpenException('${k}')">定休に戻す</button>
+      ${needed?`<button class="act-btn del" onclick="deleteOpenException('${k}')">定休に戻す</button>`:''}
     </div>`;
   }).join('');
 }
@@ -2468,7 +2796,243 @@ function resetToDefault(){
   shiftData=applyTemplate(Y,M);_pushShiftHistory();saveShift();render();
 }
 
-const TAB_NAMES=['shift','overview','avail','staff','settings','template','stats'];
+/* ════════════════════════════════════════
+   変更ログ・バックアップ・復元  2026-11-28
+   ログ   : FB_NS/_log/{YYYY-MM}/{自動ID}  （_ で始まるので既存の同期処理は読まない）
+   戻し前 : FB_NS/_restore/{自動ID}       （「戻したことを取り消す」用）
+   自動バックアップ: GitHub 非公開リポジトリ gyozapekin/pekin-shift-backup（毎日深夜）
+════════════════════════════════════════ */
+var SLOT_JA={lunch:'昼',dinner:'夜'};
+var DOW_JA=['日','月','火','水','木','金','土'];
+function _ymOf(t){const d=t?new Date(t):new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;}
+function _ymJa(ym){const p=String(ym).split('-');return `${p[0]}年${Number(p[1])}月`;}
+function _mdJa(k){const p=k.split('-').map(Number);return `${p[1]}/${p[2]}(${DOW_JA[new Date(p[0],p[1]-1,p[2]).getDay()]})`;}
+function writeLog(type,target,text,detail){
+  try{
+    if(typeof _fbDb==='undefined')return;
+    const e={at:Date.now(),by:(typeof sess!=='undefined'&&sess&&sess.name)||'',byId:(typeof sess!=='undefined'&&sess&&sess.userId)||'',type,target:target||'',text};
+    if(detail&&detail.length)e.detail=detail.slice(0,300);
+    _fbDb.ref(FB_NS+'/_log/'+_ymOf()).push(e).catch(err=>console.warn('log write failed',err));
+  }catch(err){console.warn('log failed',err);}
+}
+function _parseMaybe(v){if(v==null)return null;if(typeof v==='string'){try{return JSON.parse(v);}catch(e){return null;}}return v;}
+/* シフトの違い → 「12/9(水) 夜：＋ひろせくん －ちえちゃん」 */
+function shiftDiffLines(oldObj,newObj){
+  const o=oldObj||{},n=newObj||{},out=[];
+  const keys=[...new Set([...Object.keys(o),...Object.keys(n)])].sort();
+  keys.forEach(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;
+    ['lunch','dinner'].forEach(sl=>{
+      const a=((o[k]&&o[k][sl]&&o[k][sl].names)||[]),b=((n[k]&&n[k][sl]&&n[k][sl].names)||[]);
+      const add=b.filter(x=>!a.includes(x)),del=a.filter(x=>!b.includes(x));
+      const ea=!!(o[k]&&o[k][sl]&&o[k][sl].ext),eb=!!(n[k]&&n[k][sl]&&n[k][sl].ext);
+      if(!add.length&&!del.length&&ea===eb)return;
+      let s=`${_mdJa(k)} ${SLOT_JA[sl]}：`;
+      if(add.length)s+=add.map(x=>'＋'+x).join(' ')+' ';
+      if(del.length)s+=del.map(x=>'－'+x).join(' ')+' ';
+      if(ea!==eb)s+=eb?'（延長あり）':'（延長なし）';
+      out.push(s.trim());
+    });
+  });
+  return out;
+}
+function _settingsDiffLines(o,n){
+  o=o||{};n=n||{};const out=[];
+  const so=o.specialDates||{},sn=n.specialDates||{};
+  const lab=v=>v?(v.type==='open'?'営業':(v.label||({holiday:'振替休日',closed:'臨時休業',other:'その他'}[v.type]||'休業'))):'';
+  [...new Set([...Object.keys(so),...Object.keys(sn)])].sort().forEach(k=>{
+    const a=JSON.stringify(so[k]||null),b=JSON.stringify(sn[k]||null);
+    if(a===b)return;
+    if(!so[k])out.push(`${_mdJa(k)} を「${lab(sn[k])}」に設定`);
+    else if(!sn[k])out.push(`${_mdJa(k)} の「${lab(so[k])}」を解除`);
+    else out.push(`${_mdJa(k)}：「${lab(so[k])}」を「${lab(sn[k])}」に変更`);
+  });
+  const dlo=o.deadlines||{},dln=n.deadlines||{};
+  [...new Set([...Object.keys(dlo),...Object.keys(dln)])].sort().forEach(k=>{
+    if(dlo[k]!==dln[k])out.push(`${_ymJa(k)}の希望締切：${dlo[k]||'なし'} を ${dln[k]||'なし'} に変更`);
+  });
+  if(JSON.stringify(o.closedDaySchedule||[])!==JSON.stringify(n.closedDaySchedule||[]))out.push('定休日の曜日設定（いつから）を変更');
+  if(JSON.stringify(o.defaultClosedDays||null)!==JSON.stringify(n.defaultClosedDays||null))out.push('定休曜日（これまでの設定）を変更');
+  return out;
+}
+function _usersDiffLines(o,n){
+  o=Array.isArray(o)?o:[];n=Array.isArray(n)?n:[];const out=[];
+  const mo=Object.fromEntries(o.map(u=>[u.id,u])),mn=Object.fromEntries(n.map(u=>[u.id,u]));
+  n.forEach(u=>{if(!mo[u.id])out.push(`スタッフ追加：${u.name}`);
+    else{const a=mo[u.id];
+      if(a.name!==u.name)out.push(`名前変更：${a.name} を ${u.name} に`);
+      if(a.type!==u.type||a.role!==u.role)out.push(`種別変更：${u.name}`);
+      if(a.username!==u.username)out.push(`ログインID変更：${u.name}`);}});
+  o.forEach(u=>{if(!mn[u.id])out.push(`スタッフ削除：${u.name}`);});
+  return out;
+}
+
+/* ── 履歴・バックアップ画面 ── */
+let _histLogs={};      /* ym -> [entries] */
+let _restoreFile=null; /* 読み込んだバックアップ（db） */
+let _restoreFileName='';
+var LOG_TYPE_JA={shift:'シフト',publish:'公開',unpublish:'公開取り下げ',settings:'設定',users:'スタッフ',template:'テンプレート',avail:'希望',restore:'復元',backup:'バックアップ'};
+function _esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function _fmtAt(t){const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+
+async function renderHistoryPanel(){
+  const box=document.getElementById('histList');if(!box)return;
+  box.innerHTML='<div class="empty-state">読み込み中…</div>';
+  try{
+    const snap=await _fbDb.ref(FB_NS+'/_log').get();
+    _histLogs={};
+    const v=snap.exists()?snap.val():{};
+    Object.entries(v||{}).forEach(([ym,items])=>{_histLogs[ym]=Object.values(items||{}).sort((a,b)=>b.at-a.at);});
+  }catch(e){box.innerHTML='<div class="empty-state">履歴を読み込めませんでした：'+_esc(e.message)+'</div>';return;}
+  const sel=document.getElementById('histMonth');
+  const months=Object.keys(_histLogs).sort().reverse();
+  const cur=sel.value;
+  sel.innerHTML=months.length?months.map(m=>`<option value="${m}">${_ymJa(m)}</option>`).join(''):'<option value="">記録なし</option>';
+  if(cur&&months.includes(cur))sel.value=cur;
+  _renderHistList();
+  _renderRestorePoints();
+}
+function _renderHistList(){
+  const box=document.getElementById('histList');if(!box)return;
+  const ym=document.getElementById('histMonth').value;
+  const q=(document.getElementById('histFilter').value||'').trim();
+  const ty=document.getElementById('histType').value;
+  let items=(_histLogs[ym]||[]);
+  if(ty)items=items.filter(e=>e.type===ty);
+  if(q)items=items.filter(e=>[e.by,e.text,(e.detail||[]).join(' '),e.target].join(' ').indexOf(q)!==-1);
+  if(!items.length){box.innerHTML='<div class="empty-state">該当する記録はありません</div>';return;}
+  box.innerHTML=items.map(e=>`<div style="padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:.84em">
+    <div><span style="color:#64748b">${_esc(_fmtAt(e.at))}</span>　<strong>${_esc(e.by||'（不明）')}</strong>
+    <span style="background:#f1f5f9;border-radius:8px;padding:1px 7px;margin-left:6px;font-size:.85em">${_esc(LOG_TYPE_JA[e.type]||e.type)}</span></div>
+    <div style="margin-top:2px">${_esc(e.text)}</div>
+    ${(e.detail&&e.detail.length)?`<div style="color:#475569;margin-top:2px;padding-left:10px">${e.detail.map(_esc).join('<br>')}</div>`:''}
+  </div>`).join('');
+}
+
+/* 今すぐバックアップ：今のデータを丸ごとファイルに保存 */
+async function downloadBackupNow(){
+  try{
+    const snap=await _fbDb.ref(FB_NS).get();
+    if(!snap.exists()){_cdsNotice('データを読み込めませんでした。');return;}
+    const now=new Date();
+    const stamp=`${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+    const body=JSON.stringify({kind:'pekin-shift-backup',ns:FB_NS,takenAt:now.toISOString(),db:snap.val()},null,1);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+    a.download=`pekin_shift_backup_${stamp}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    writeLog('backup','','手動でバックアップファイルを保存');
+  }catch(e){_cdsNotice('バックアップに失敗しました：'+e.message);}
+}
+
+/* バックアップファイルを読み込む（自動バックアップのファイルも手動のファイルも読める） */
+function onRestoreFile(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const j=JSON.parse(rd.result);
+      const db=(j&&j.db&&typeof j.db==='object')?j.db:j;
+      if(!db||typeof db!=='object'||!Object.keys(db).some(k=>k.startsWith('pekin_')))throw new Error('シフトアプリのバックアップではないようです');
+      _restoreFile=db;_restoreFileName=f.name;
+      const months=[...new Set(Object.keys(db).map(k=>(k.match(/^pekin_(?:shift|avail|published|meta)_(\d{4}-\d{2})$/)||[])[1]).filter(Boolean))].sort().reverse();
+      document.getElementById('restoreMonth').innerHTML=months.map(m=>`<option value="${m}">${_ymJa(m)}</option>`).join('');
+      document.getElementById('restoreInfo').textContent=`読み込んだファイル：${f.name}（${(j&&j.takenAt)?'取得 '+_fmtAt(j.takenAt):'取得日時不明'}）`;
+      document.getElementById('restoreStep2').style.display='block';
+      document.getElementById('restorePreview').innerHTML='';
+    }catch(e){_restoreFile=null;_cdsNotice('ファイルを読み込めませんでした：'+e.message);}
+  };
+  rd.readAsText(f);
+}
+function _keyJa(k){if(k.startsWith('pekin_shift_'))return 'シフト（下書き）';if(k.startsWith('pekin_meta_'))return '公開の記録';if(k.startsWith('pekin_published_'))return '公開中のシフト';if(k.startsWith('pekin_avail_'))return '希望';if(k==='pekin_settings')return '設定';return k;}
+function _restoreTargets(){
+  const ym=document.getElementById('restoreMonth').value;const t=[];
+  if(!ym)return t;
+  if(document.getElementById('rsShift').checked)t.push('pekin_shift_'+ym,'pekin_meta_'+ym);
+  if(document.getElementById('rsPub').checked)t.push('pekin_published_'+ym);
+  if(document.getElementById('rsAvail').checked)t.push('pekin_avail_'+ym);
+  if(document.getElementById('rsSettings').checked)t.push('pekin_settings');
+  return t;
+}
+async function previewRestore(){
+  if(!_restoreFile)return;
+  const ym=document.getElementById('restoreMonth').value;
+  const keys=_restoreTargets();
+  if(!keys.length){_cdsNotice('戻すものを1つ以上選んでください。');return;}
+  const snap=await _fbDb.ref(FB_NS).get();const cur=snap.exists()?snap.val():{};
+  const lines=[];
+  keys.forEach(k=>{
+    const a=cur[k],b=_restoreFile[k];
+    if(JSON.stringify(a??null)===JSON.stringify(b??null)){lines.push(`<div><strong>${_esc(_keyJa(k))}</strong>：今と同じ（変わりません）</div>`);return;}
+    if(k.startsWith('pekin_shift_')||k.startsWith('pekin_published_')){
+      const d=shiftDiffLines(_parseMaybe(a),_parseMaybe(b));
+      const nm=k.startsWith('pekin_shift_')?'シフト（下書き）':'公開中のシフト';
+      lines.push(`<div style="margin-top:6px"><strong>${nm}</strong>：${b==null?'バックアップには無いので空になります':d.length+'か所が変わります'}</div>`+
+        (d.length?`<div style="padding-left:10px;color:#475569">${d.slice(0,80).map(_esc).join('<br>')}${d.length>80?'<br>ほか'+(d.length-80)+'件':''}</div>`:''));
+    }else if(k.startsWith('pekin_avail_')){
+      lines.push(`<div style="margin-top:6px"><strong>希望</strong>：バックアップの時点の希望に戻ります</div>`);
+    }else if(k==='pekin_settings'){
+      const d=_settingsDiffLines(_parseMaybe(a),_parseMaybe(b));
+      lines.push(`<div style="margin-top:6px"><strong>設定（定休・休業日・締切）</strong>：${d.length?'':'内容の違いは見つかりません'}</div>`+(d.length?`<div style="padding-left:10px;color:#475569">${d.map(_esc).join('<br>')}</div>`:''));
+    }
+  });
+  document.getElementById('restorePreview').innerHTML=`<div style="font-size:.84em;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">${lines.join('')}</div>
+    <button class="cbtn cbtn-red" style="margin-top:10px" onclick="doRestore()">この内容で戻す</button>`;
+}
+async function doRestore(){
+  if(!_restoreFile)return;
+  if(typeof sess==='undefined'||!sess||sess.role!=='admin'){_cdsNotice('復元は管理者だけができます。');return;}
+  const ym=document.getElementById('restoreMonth').value;
+  const keys=_restoreTargets();
+  if(!keys.length)return;
+  if(!await _cdsAsk(`${_ymJa(ym)}の選んだ内容を、バックアップ（${_restoreFileName}）の状態に戻します。\n戻す直前の状態は保存しておくので、あとで「戻したことを取り消す」で元に戻せます。\nよろしいですか？`))return;
+  try{
+    const snap=await _fbDb.ref(FB_NS).get();const cur=snap.exists()?snap.val():{};
+    const before={};keys.forEach(k=>{before[k]=cur[k]===undefined?null:cur[k];});
+    await _fbDb.ref(FB_NS+'/_restore').push({at:Date.now(),by:sess.name||'',ym,file:_restoreFileName,keys,before:JSON.stringify(before)});
+    const upd={};keys.forEach(k=>{upd[k]=_restoreFile[k]===undefined?null:_restoreFile[k];});
+    upd._v=Date.now();
+    await _fbDb.ref(FB_NS).update(upd);
+    keys.forEach(k=>{const v=upd[k];if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));});
+    localStorage.setItem('pekin_db_v',String(upd._v));
+    writeLog('restore',ym,`バックアップから戻しました（${_ymJa(ym)}：${keys.map(_keyJa).join('・')}）`,[`ファイル：${_restoreFileName}`]);
+    await _cdsNotice('戻しました。画面を読み込み直します。');
+    location.reload();
+  }catch(e){_cdsNotice('戻せませんでした：'+e.message);}
+}
+async function _renderRestorePoints(){
+  const box=document.getElementById('restorePoints');if(!box)return;
+  try{
+    const snap=await _fbDb.ref(FB_NS+'/_restore').get();
+    const v=snap.exists()?snap.val():{};
+    const items=Object.entries(v).map(([id,e])=>Object.assign({id},e)).sort((a,b)=>b.at-a.at).slice(0,10);
+    box.innerHTML=items.length?items.map(e=>`<div style="padding:6px 0;border-bottom:1px dashed #e2e8f0;font-size:.84em">
+      ${_esc(_fmtAt(e.at))}　${_esc(e.by)}　${_esc(_ymJa(e.ym))}を戻した（${_esc(e.file||'')}）
+      ${e.undoneAt?`<span style="color:#94a3b8">　取り消し済み（${_esc(_fmtAt(e.undoneAt))}）</span>`:`<button class="cbtn cbtn-outline" style="margin-left:6px;padding:3px 8px" onclick="undoRestore('${_esc(e.id)}')">戻したことを取り消す</button>`}
+    </div>`).join(''):'<div class="empty-state">まだ復元はしていません</div>';
+  }catch(e){box.innerHTML='';}
+}
+async function undoRestore(id){
+  if(typeof sess==='undefined'||!sess||sess.role!=='admin'){_cdsNotice('復元は管理者だけができます。');return;}
+  const snap=await _fbDb.ref(FB_NS+'/_restore/'+id).get();
+  if(!snap.exists())return;
+  const e=snap.val();
+  if(e.undoneAt)return;
+  if(!await _cdsAsk(`${_fmtAt(e.at)}に行った「${_ymJa(e.ym)}の復元」を取り消して、戻す前の状態にします。よろしいですか？`))return;
+  try{
+    const before=JSON.parse(e.before||'{}');
+    const upd=Object.assign({},before);upd._v=Date.now();
+    await _fbDb.ref(FB_NS).update(upd);
+    Object.entries(before).forEach(([k,v])=>{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));});
+    localStorage.setItem('pekin_db_v',String(upd._v));
+    await _fbDb.ref(FB_NS+'/_restore/'+id).update({undoneAt:Date.now(),undoneBy:sess.name||''});
+    writeLog('restore',e.ym,`復元を取り消しました（${_ymJa(e.ym)}）`);
+    await _cdsNotice('取り消しました。画面を読み込み直します。');
+    location.reload();
+  }catch(err){_cdsNotice('取り消せませんでした：'+err.message);}
+}
+
+const TAB_NAMES=['shift','overview','avail','staff','settings','template','stats','history'];
 function switchTab(name){
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',TAB_NAMES[i]===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -2480,6 +3044,7 @@ function switchTab(name){
   if(name==='settings'){renderSettingsPanel();if(typeof renderDeadlinePanel==='function')renderDeadlinePanel();renderMasterPwStatus();}
   if(name==='template')renderTemplatePanel();
   if(name==='stats')renderStatsPanel();
+  if(name==='history')renderHistoryPanel();
 }
 
 /* ════════════════════════════════════════
@@ -2522,6 +3087,7 @@ function getTemplate(){
 
 function saveTemplateData(t){
   const json=JSON.stringify(t);
+  try{if(localStorage.getItem(TEMPLATE_KEY)!==json)writeLog('template','','シフトのテンプレートを変更');}catch(e){}
   localStorage.setItem(TEMPLATE_KEY,json);
   _syncKeyToFirebase(TEMPLATE_KEY,json);  /* ← テンプレもFirebaseへ */
 }
@@ -2564,7 +3130,7 @@ function applyTemplateToMonth(){
 function renderTemplatePanel(){
   const tpl=getTemplate();
   const staffList=getStaffList();
-  const closedDows=(getSettings().defaultClosedDays||[2,3]);
+  const closedDows=closedDowsAt(getSettings(),dKey(Y,M,new Date(Y,M+1,0).getDate())); /* 表示中の月の月末時点の定休 */
   const container=document.getElementById('templatePanelBody');
   if(!container)return;
   container.innerHTML='';
@@ -2720,7 +3286,9 @@ function _removeTplStaff(week,dow,type,name){
 function toggleQuickClose(y,m,d){
   const k=dKey(y,m,d);
   const s=getSettings();
-  const special=s.specialDates&&s.specialDates[k];
+  let special=s.specialDates&&s.specialDates[k];
+  /* 通常営業日に残っている営業例外は無視して、通常営業日として扱う */
+  if(special&&special.type==='open'&&!closedDowsAt(s,k).includes(new Date(y,m,d).getDay()))special=null;
 
   if(special){
     const stype=special.type;
@@ -2741,7 +3309,7 @@ function toggleQuickClose(y,m,d){
     }
   }else{
     const dow=new Date(y,m,d).getDay();
-    const isRegular=(s.defaultClosedDays||[2,3]).includes(dow);
+    const isRegular=closedDowsAt(s,k).includes(dow);
     if(isRegular){
       /* 定休日 → 営業にする */
       if(confirm(`${y}年${m+1}月${d}日（定休日）を営業日に変更しますか？`)){

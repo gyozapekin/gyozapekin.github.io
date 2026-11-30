@@ -84,7 +84,7 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
   <h1>海鮮餃子ペキン</h1>
   <div class="sub-title">シフト管理システム</div>
   <div class="role">管理者用マニュアル</div>
-  <div class="ver">Ver. 3.0  /  2026年6月改訂</div>
+  <div class="ver">Ver. 3.1  /  2026年11月改訂</div>
 </div>
 
 <div class="flow">
@@ -97,6 +97,7 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
     <tr><th>Ver.</th><th>日付</th><th>主な変更</th></tr>
     <tr><td>1.0</td><td>2025-09</td><td>初版（ローカル保存版）</td></tr>
     <tr><td>2.0</td><td>2026-04</td><td>UIリニューアル・希望一覧機能追加</td></tr>
+    <tr><td>3.1</td><td>2026-11</td><td>定休日を「いつから」付きで登録・予約できるように変更、変更履歴（ログ）、毎日の自動バックアップ、バックアップから戻す（管理者のみ）</td></tr>
     <tr><td>3.0</td><td>2026-06</td><td>クラウド同期、編集ロック（管理者の同時編集排他）、下書き／公開の分離、公開プレビュー、未公開に戻す、昼夜別の希望管理、希望カレンダー（昼夜タブ・フィルター）、統計タブ（時間・割合・連勤）、テンプレートA週／B週、締切設定の月別＆個別調整、スタッフ退職アーカイブ、パスワード暗号化保存</td></tr>
   </table>
 </section>
@@ -116,7 +117,7 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
 <p>設定タブで「管理者マスターパスワード」を設定しておくと、その値で全スタッフアカウントにログインできます。スタッフがパスワードを忘れた時の代理ログイン用です。</p>
 <div class="warn">マスターパスワードは管理者だけが知る強力なものにしてください。他人に知られると全アカウントへの不正アクセスが可能になります。</div>
 
-<h2 class="step" id="s2"><span class="num">2</span>画面の構成（7つのタブ）</h2>
+<h2 class="step" id="s2"><span class="num">2</span>画面の構成（8つのタブ）</h2>
 <table class="t">
   <tr><th>タブ</th><th>役割</th></tr>
   <tr><td>シフト管理</td><td>月別カレンダーで確定／候補スタッフを編集。公開もここから</td></tr>
@@ -126,6 +127,7 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
   <tr><td>設定</td><td>定休日・特別休業・締切・マスターパスワード</td></tr>
   <tr><td>テンプレート</td><td>A週／B週の2週ローテーション</td></tr>
   <tr><td>統計</td><td>稼働時間・割合・連勤数</td></tr>
+  <tr><td>履歴・バックアップ</td><td>変更履歴（ログ）の確認、今すぐバックアップ、バックアップから戻す（管理者のみ）</td></tr>
 </table>
 
 <h2 class="step" id="s3"><span class="num">3</span>シフトを編集する（編集モード）</h2>
@@ -220,9 +222,9 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
 </div>
 <table class="t">
   <tr><th>項目</th><th>内容</th></tr>
-  <tr><td>定休日の曜日設定</td><td>毎週決まった休業日（デフォルト：火・水）</td></tr>
+  <tr><td>定休日の曜日設定</td><td>毎週決まった休業日。「適用開始日（この日から）」を付けて登録します。未来の日付を入れると予約になり、その日から自動で切り替わります。それより前の日の定休は、そのときの設定のまま記録に残ります。予約は開始日の前なら修正・取り消し・元に戻すができ、変更はすべてログに残ります</td></tr>
   <tr><td>特別休日・臨時休業</td><td>祝日振替・棚卸し等、特定日付の休業</td></tr>
-  <tr><td>定休日の営業例外日</td><td>本来定休日だが営業する日（逆方向の例外）</td></tr>
+  <tr><td>定休日の営業例外日</td><td>本来定休日だが営業する日（逆方向の例外）。定休の変更でもともと営業日になった日の例外は「使われていません」と表示され、通常営業日として扱われます</td></tr>
   <tr><td>管理者マスターパスワード</td><td>全スタッフ共通の予備パスワード</td></tr>
   <tr><td>シフト希望締切設定</td><td>下記STEP 8で詳述</td></tr>
 </table>
@@ -325,6 +327,47 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
 <h3>Firebase認証</h3>
 <p>すべての読み書きは Anonymous Auth トークンが必要です（<code>auth != null</code>）。未認証アクセスは Firebase Rules で拒否されます。</p>
 
+<h2 class="step" id="s14"><span class="num">14</span>変更履歴とバックアップ（Ver.3.1新機能）</h2>
+<p><strong>シフトのデータは毎日自動でバックアップしています。</strong>何かあったときは、ここに書いた手順で戻せます。</p>
+
+<h3>変更履歴（ログ）</h3>
+<p>「履歴・バックアップ」タブで、次の変更を日時と名前つきで見られます。月・種類・名前や日付（例：ひろせ、12/9）で絞り込めます。記録は消せません。</p>
+<table class="t">
+  <tr><th>記録されるもの</th><th>例</th></tr>
+  <tr><td>シフトの変更</td><td>12/9(水) 夜：＋ひろせくん －ちなちゃん</td></tr>
+  <tr><td>公開・公開取り下げ</td><td>2026年12月のシフトを公開</td></tr>
+  <tr><td>スタッフの希望の提出</td><td>12/9(水) 昼：出勤可 を 休み希望 に</td></tr>
+  <tr><td>設定の変更</td><td>定休・臨時休業・締切の変更</td></tr>
+  <tr><td>スタッフ情報の変更</td><td>スタッフ追加・名前変更・削除（パスワードの中身は記録しません）</td></tr>
+  <tr><td>テンプレート・復元・バックアップ</td><td>テンプレートの変更、バックアップから戻した操作など</td></tr>
+</table>
+<p>画面で見られるのは直近3か月分です。それより前の分は、下の自動バックアップの保存先（<span class="kbd">logs/</span>）にずっと残っています。</p>
+
+<h3>自動バックアップ</h3>
+<table class="t">
+  <tr><th>項目</th><th>内容</th></tr>
+  <tr><td>いつ</td><td>毎日 深夜3時ごろ（自動）</td></tr>
+  <tr><td>何を</td><td>シフト・公開中のシフト・希望・設定・スタッフ情報・変更履歴を丸ごと</td></tr>
+  <tr><td>保存先</td><td>GitHubの非公開リポジトリ <span class="kbd">gyozapekin/pekin-shift-backup</span>（https://github.com/gyozapekin/pekin-shift-backup 、gyozapekin のアカウントでログインして見ます）</td></tr>
+  <tr><td>残す期間</td><td>毎日の分は30日、毎週の分は1年、毎月の分はずっと。変更履歴もずっと</td></tr>
+  <tr><td>失敗したとき</td><td>GitHub から gyozapekin のメールに「Run failed」のお知らせが届きます</td></tr>
+  <tr><td>今すぐ取りたいとき</td><td>「履歴・バックアップ」タブの「今すぐバックアップをファイルに保存する」。大きな変更の前に使います</td></tr>
+</table>
+<div class="warn">このリポジトリにはスタッフの名前やログイン用の情報が入るので、公開にしないでください。</div>
+
+<h3>バックアップから戻す（管理者のみ）</h3>
+<ol>
+  <li>GitHubの <span class="kbd">pekin-shift-backup</span> を開き、<span class="kbd">snapshots/daily</span>（毎日）・<span class="kbd">weekly</span>（毎週）・<span class="kbd">monthly</span>（毎月）から戻したい日のファイルを開いて、ダウンロードボタンで保存する</li>
+  <li>シフトアプリに管理者でログインし、「履歴・バックアップ」タブ →「バックアップから戻す」でそのファイルを選ぶ</li>
+  <li>戻す月と中身（シフト・公開中のシフト・希望・設定）を選び、「違いを確認する」で変わる所を確かめる</li>
+  <li>「この内容で戻す」→「はい」</li>
+</ol>
+<ul>
+  <li>月ごとに戻すので、ほかの月の入力はそのままです。</li>
+  <li>戻す直前の状態は自動で保存されます。間違えたときは「これまでの復元」の「戻したことを取り消す」で元に戻せます。</li>
+  <li>ログイン情報（スタッフのID・パスワード）は戻す対象に入っていません。</li>
+</ul>
+
 <div class="faq">
 <h2>よくある質問</h2>
 <dl>
@@ -346,6 +389,9 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
   <dt>テンプレート反映を間違えて押した</dt>
   <dd>編集モードに入って「戻る」で取消。または再度テンプレートを修正→「今月に反映」で正しい状態を再生成。</dd>
 
+  <dt>シフトを間違えて消した・前の状態に戻したい</dt>
+  <dd>まず「履歴・バックアップ」タブの変更履歴で、いつ誰が何を変えたかを確認。数か所なら手で直し、まとめて戻したいときはSTEP 14の手順でバックアップから月ごとに戻します。</dd>
+
   <dt>公開済みのシフトを修正したい</dt>
   <dd>編集モード→修正→もう一度「公開する」で上書き再公開。スタッフ画面に即時反映されます。</dd>
 
@@ -355,7 +401,7 @@ footer{margin-top:48px;padding:20px;background:var(--bg);border-radius:10px;text
 <footer>
   困ったときはグループラインで連絡してください。
 </footer>
-<div class="footer-end">--- 管理者用マニュアル Ver. 3.0 終わり ---</div>
+<div class="footer-end">--- 管理者用マニュアル Ver. 3.1 終わり ---</div>
 
 </div>
 <a href="#" class="toptop">トップへ</a>

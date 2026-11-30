@@ -154,6 +154,18 @@
                                 'July','August','September','October','November','December'];
                 var defaultClosedDays = [2, 3];
                 var specialDates = {};
+                var closedDaySchedule = [];
+                // 定休スケジュール（適用開始日つき）：その日以前で一番新しい有効な行の曜日を使う
+                function activeSchedule() {
+                    return (closedDaySchedule || []).filter(function (e) {
+                        return e && !e.canceled && typeof e.from === 'string' && Array.isArray(e.days);
+                    }).slice().sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+                }
+                function closedDowsAt(key) {
+                    var r = null, a = activeSchedule();
+                    for (var i = 0; i < a.length; i++) { if (a[i].from <= key) r = a[i].days; else break; }
+                    return r || defaultClosedDays;
+                }
 
                 function dateKey(y, m, d) {
                     return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
@@ -162,11 +174,26 @@
                     var FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
                     return days.map(function(d){ return FULL[d]; }).join(' and ');
                 }
-                function updateDesc(closedDays) {
+                var MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                function daysTextEn(days) {
+                    return days.length ? 'closed on ' + closedDayNames(days.slice().sort()) : 'open every day';
+                }
+                function updateDesc(rangeEndKey) {
                     var el = document.getElementById('calendar-desc');
-                    if (el) {
-                        el.textContent = 'We are regularly closed on ' + closedDayNames(closedDays) + '. Extra closing days are shown in red; special opening days are shown in green.';
+                    if (!el) return;
+                    var now = new Date();
+                    var today = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+                    var cur = closedDowsAt(today);
+                    var text = cur.length ? 'We are regularly ' + daysTextEn(cur) + '.' : 'We are open every day.';
+                    var a = activeSchedule();
+                    for (var i = 0; i < a.length; i++) {
+                        if (a[i].from > today && a[i].from <= rangeEndKey) {
+                            var p = a[i].from.split('-');
+                            text += ' From ' + MONTH_SHORT[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', we will be ' + daysTextEn(a[i].days) + '.';
+                            break;
+                        }
                     }
+                    el.textContent = text + ' Extra closing days are shown in red; special opening days are shown in green.';
                 }
                 function renderMonth(year, month, closedDays) {
                     var box = document.createElement('div');
@@ -199,13 +226,14 @@
                         var dayOfWeek = new Date(year, month, d).getDay();
                         var key = dateKey(year, month, d);
                         var special = specialDates[key] || null;
+                        var dayClosed = closedDowsAt(key);
                         if (dayOfWeek === 0) cell.classList.add('cal-sun');
                         if (dayOfWeek === 6) cell.classList.add('cal-sat');
                         var num = document.createElement('span');
                         num.className = 'cal-num';
                         num.textContent = d;
                         cell.appendChild(num);
-                        if (special && special.type === 'closed') {
+                        if (special && special.type !== 'open') {
                             cell.classList.add('cal-closed');
                             cell.classList.add('cal-extra');
                             var label = document.createElement('span');
@@ -214,11 +242,13 @@
                             label.textContent = 'Closed';
                             cell.appendChild(label);
                         } else if (special && special.type === 'open') {
-                            var openLabel = document.createElement('span');
-                            openLabel.className = 'cal-special-open';
-                            openLabel.textContent = 'Open';
-                            cell.appendChild(openLabel);
-                        } else if (closedDays.indexOf(dayOfWeek) !== -1) {
+                            if (dayClosed.indexOf(dayOfWeek) !== -1) {
+                                var openLabel = document.createElement('span');
+                                openLabel.className = 'cal-special-open';
+                                openLabel.textContent = 'Open';
+                                cell.appendChild(openLabel);
+                            }
+                        } else if (dayClosed.indexOf(dayOfWeek) !== -1) {
                             cell.classList.add('cal-closed');
                             var rest = document.createElement('span');
                             rest.className = 'cal-rest';
@@ -242,28 +272,32 @@
                     var y2 = y1;
                     if (m2 > 11) { m2 = 0; y2++; }
                     area.appendChild(renderMonth(y2, m2, closedDays));
-                    updateDesc(closedDays);
+                    updateDesc(dateKey(y2, m2, new Date(y2, m2 + 1, 0).getDate()));
                 }
-                // db.json は日本語版と共通（ルート直下の /shift/db.json を参照）
-                fetch('/shift/db.json')
-                    .then(function(res) {
-                        if (!res.ok) throw new Error('fetch failed');
-                        return res.json();
-                    })
-                    .then(function(data) {
-                        var settings = data.pekin_settings || {};
-                        if (settings.defaultClosedDays && Array.isArray(settings.defaultClosedDays)) {
-                            defaultClosedDays = settings.defaultClosedDays;
-                        }
-                        if (settings.specialDates && typeof settings.specialDates === 'object') {
-                            specialDates = settings.specialDates;
-                        }
-                        renderCalendars(defaultClosedDays);
-                    })
-                    .catch(function() {
-                        defaultClosedDays = [2, 3];
-                        specialDates = {};
-                        renderCalendars(defaultClosedDays);
+                // 日本語版と同じく Firebase の設定を直接読む（失敗時は /shift/db.json）
+                var FB_URL = 'https://pekin-shift-default-rtdb.asia-southeast1.firebasedatabase.app/pekin/db/pekin_settings.json';
+                function applySettings(data) {
+                    var settings = data;
+                    if (settings && typeof settings === 'object' && settings.pekin_settings) settings = settings.pekin_settings;
+                    if (typeof settings === 'string') { try { settings = JSON.parse(settings); } catch (e) { settings = {}; } }
+                    if (!settings || typeof settings !== 'object') settings = {};
+                    if (Array.isArray(settings.defaultClosedDays)) defaultClosedDays = settings.defaultClosedDays;
+                    if (settings.specialDates && typeof settings.specialDates === 'object') specialDates = settings.specialDates;
+                    if (Array.isArray(settings.closedDaySchedule)) closedDaySchedule = settings.closedDaySchedule;
+                    renderCalendars(defaultClosedDays);
+                }
+                fetch(FB_URL)
+                    .then(function (res) { if (!res.ok) throw new Error('fb'); return res.json(); })
+                    .then(applySettings)
+                    .catch(function () {
+                        fetch('/shift/db.json')
+                            .then(function (res) { if (!res.ok) throw new Error('db'); return res.json(); })
+                            .then(applySettings)
+                            .catch(function () {
+                                defaultClosedDays = [2, 3];
+                                specialDates = {};
+                                renderCalendars(defaultClosedDays);
+                            });
                     });
             })();
             </script>

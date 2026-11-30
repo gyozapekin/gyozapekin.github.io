@@ -391,6 +391,18 @@
                                 'July','August','September','October','November','December'];
                 var defaultClosedDays = [2, 3];
                 var specialDates = {};
+                var closedDaySchedule = [];
+                // 定休スケジュール（適用開始日つき）：その日以前で一番新しい有効な行の曜日を使う
+                function activeSchedule() {
+                    return (closedDaySchedule || []).filter(function (e) {
+                        return e && !e.canceled && typeof e.from === 'string' && Array.isArray(e.days);
+                    }).slice().sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); });
+                }
+                function closedDowsAt(key) {
+                    var r = null, a = activeSchedule();
+                    for (var i = 0; i < a.length; i++) { if (a[i].from <= key) r = a[i].days; else break; }
+                    return r || defaultClosedDays;
+                }
 
                 function dateKey(y, m, d) {
                     return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
@@ -398,11 +410,32 @@
                 function closedDayNames(days) {
                     return days.map(function(d){ return DOW_NAMES[d] + '曜日'; }).join('・');
                 }
-                function updateDesc(closedDays) {
+                function sameDays(a, b) {
+                    var x = (a || []).slice().sort().join(','), y = (b || []).slice().sort().join(',');
+                    return x === y;
+                }
+                function daysText(days) {
+                    return days.length ? '定休日は' + closedDayNames(days.slice().sort()) + 'です。' : '定休日はありません。';
+                }
+                function updateDesc(rangeEndKey) {
                     var el = document.getElementById('calendar-desc');
-                    if (el) {
-                        el.textContent = '定休日は火曜日です。水曜日は不定休で、現在は休業しています。臨時休業は赤字、臨時営業は緑字で表示されます。';
+                    if (!el) return;
+                    var now = new Date();
+                    var today = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+                    var cur = closedDowsAt(today);
+                    var text = sameDays(cur, [2, 3])
+                        ? '定休日は火曜日です。水曜日は不定休で、現在は休業しています。'
+                        : daysText(cur);
+                    // 表示中のカレンダーの範囲で定休が切り替わる予定があれば案内する
+                    var a = activeSchedule();
+                    for (var i = 0; i < a.length; i++) {
+                        if (a[i].from > today && a[i].from <= rangeEndKey) {
+                            var p = a[i].from.split('-');
+                            text += Number(p[1]) + '月' + Number(p[2]) + '日からは' + daysText(a[i].days).replace(/^定休日は/, '定休日が').replace(/です。$/, 'になります。').replace('定休日がありません。', '定休日はなくなります。');
+                            break;
+                        }
                     }
+                    el.textContent = text + '臨時休業は赤字、臨時営業は緑字で表示されます。';
                 }
                 function renderMonth(year, month, closedDays) {
                     var box = document.createElement('div');
@@ -436,6 +469,7 @@
                         var dayOfWeek = new Date(year, month, d).getDay();
                         var key = dateKey(year, month, d);
                         var special = specialDates[key] || null;
+                        var dayClosed = closedDowsAt(key);
                         if (dayOfWeek === 0) cell.classList.add('cal-sun');
                         if (dayOfWeek === 6) cell.classList.add('cal-sat');
                         var num = document.createElement('span');
@@ -443,10 +477,13 @@
                         num.textContent = d;
                         cell.appendChild(num);
                         if (special && special.type === 'open') {
-                            var openLabel = document.createElement('span');
-                            openLabel.className = 'cal-special-open';
-                            openLabel.textContent = special.label || '営業';
-                            cell.appendChild(openLabel);
+                            // 定休の曜日を営業にした日だけ緑で表示（もともと営業日なら通常表示）
+                            if (dayClosed.indexOf(dayOfWeek) !== -1) {
+                                var openLabel = document.createElement('span');
+                                openLabel.className = 'cal-special-open';
+                                openLabel.textContent = special.label || '営業';
+                                cell.appendChild(openLabel);
+                            }
                         } else if (special) {
                             // open 以外の特別日(closed/holiday/振 等)はすべて休みとして赤字表示
                             cell.classList.add('cal-closed');
@@ -455,7 +492,7 @@
                             label.className = 'cal-rest';
                             label.textContent = special.label || '休';
                             cell.appendChild(label);
-                        } else if (closedDays.indexOf(dayOfWeek) !== -1) {
+                        } else if (dayClosed.indexOf(dayOfWeek) !== -1) {
                             cell.classList.add('cal-closed');
                             var rest = document.createElement('span');
                             rest.className = 'cal-rest';
@@ -479,7 +516,7 @@
                     var y2 = y1;
                     if (m2 > 11) { m2 = 0; y2++; }
                     area.appendChild(renderMonth(y2, m2, closedDays));
-                    updateDesc(closedDays);
+                    updateDesc(dateKey(y2, m2, new Date(y2, m2 + 1, 0).getDate()));
                 }
                 // 設定はFirebase Realtime Databaseから直接取得（adminの設定変更がリアルタイム反映される）
                 // 失敗時のフォールバックとして /shift/db.json も試す
@@ -500,6 +537,9 @@
                     }
                     if (settings.specialDates && typeof settings.specialDates === 'object') {
                         specialDates = settings.specialDates;
+                    }
+                    if (Array.isArray(settings.closedDaySchedule)) {
+                        closedDaySchedule = settings.closedDaySchedule;
                     }
                     renderCalendars(defaultClosedDays);
                 }
