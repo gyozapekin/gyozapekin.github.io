@@ -98,10 +98,12 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
   <button data-f="f916" onclick="setFormat('f916')">ストーリー 9:16</button>
   <span class="sep"></span>
   <button onclick="window.print()">印刷する</button>
-  <div class="note">シフト管理アプリの「設定」（定休・臨時休業・営業日）から自動で作っています。設定を変えると、このポスターも自動で変わります。</div>
+  <button id="saveBtn" onclick="savePng()">画像で保存する</button>
+  <div class="note">「画像で保存する」はSNS投稿用です（スマホでは共有メニューから写真に保存できます）。シフト管理アプリの「設定」（定休・臨時休業・営業日）から自動で作っています。設定を変えると、このポスターも自動で変わります。</div>
 </div>
 <div class="stage"><div class="fit" id="fit"><div class="poster" id="poster"><div class="msg">読み込み中…</div></div></div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 (function(){
   var FB_URL='https://pekin-shift-default-rtdb.asia-southeast1.firebasedatabase.app/pekin/db/pekin_settings.json';
@@ -200,6 +202,30 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
   }
   window.moveMonth=function(dlt){M+=dlt;if(M<0){M=11;Y--;}if(M>11){M=0;Y++;}render();};
   window.setFormat=function(f){FMT=f;render();};
+  /* 画面のポスターをそのままPNG画像にする（SNS用は1080px幅、A4は2倍の細かさ） */
+  window.savePng=async function(){
+    var btn=document.getElementById('saveBtn'),old=btn.textContent;
+    if(typeof html2canvas!=='function'){alert('画像にする部品を読み込めませんでした。少し待ってからもう一度押してください。');return;}
+    btn.disabled=true;btn.textContent='画像を作っています…';
+    var p=document.getElementById('poster'),f=document.getElementById('fit');
+    try{
+      if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+      f.style.transform='none';f.style.width='';f.style.height='';
+      var canvas=await html2canvas(p,{scale:FMT==='a4'?2:1,useCORS:true,backgroundColor:'#fff8ec',width:p.offsetWidth,height:p.offsetHeight,windowWidth:1200,logging:false});
+      fit();
+      var name='pekin_oyasumi_'+Y+'-'+String(M+1).padStart(2,'0')+'_'+FMT+'.png';
+      var blob=await new Promise(function(r){canvas.toBlob(r,'image/png');});
+      var file=null;try{file=new File([blob],name,{type:'image/png'});}catch(e){}
+      var touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+      if(touch&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:(M+1)+'月のおやすみ'});}catch(e){}
+      }else{
+        var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},10000);
+      }
+    }catch(e){alert('画像にできませんでした：'+e.message);fit();}
+    btn.disabled=false;btn.textContent=old;
+  };
   window.addEventListener('resize',fit);
 
   function apply(data){

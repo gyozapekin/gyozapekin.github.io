@@ -373,6 +373,7 @@ async function __devCopyProd(){
       <span id="syncText">オンライン</span>
     </span>
     <button class="nbtn no-print" onclick="window.open('admin_manual.html','_blank')" style="background:#fff;color:#c0392b;border:1px solid rgba(255,255,255,.4)" title="管理者操作マニュアルを開く">📖 マニュアル</button>
+    <button class="nbtn no-print" onclick="window.open('/yasumi/','_blank')" style="background:#fff;color:#c0392b;border:1px solid rgba(255,255,255,.4)" title="店頭・SNS用のおやすみのお知らせポスターを開く">おやすみポスター</button>
     <button class="nbtn nbtn-green no-print" onclick="publishShift()" id="publishBtn">📱 公開</button>
     <button class="nbtn nbtn-green no-print" onclick="window.print()">🖨 印刷</button>
     <button class="nbtn nbtn-red no-print" onclick="logout()">ログアウト</button>
@@ -507,7 +508,8 @@ async function __devCopyProd(){
     <div class="sec-body">
       <p style="font-size:.83em;color:#475569;margin-bottom:14px">
         定休曜日は「いつから」を付けて登録します。それより前の日の定休は、そのときの設定のまま記録に残ります。<br>
-        未来の日付を入れると予約になり、その日から自動で切り替わります。入力済みのシフト・希望はそのまま残ります。
+        未来の日付を入れると予約になり、その日から自動で切り替わります。入力済みのシフト・希望はそのまま残ります。<br>
+        ここで決めたお休みは、HPのカレンダーと<a href="/yasumi/" target="_blank" style="color:#c0392b;font-weight:700">おやすみポスター（店頭・SNS用）</a>に自動で反映されます。
       </p>
       <div id="cdsCurrent" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.88em"></div>
       <div id="cdsTable" style="margin-bottom:16px"></div>
