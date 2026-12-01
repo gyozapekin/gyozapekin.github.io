@@ -1,0 +1,37 @@
+/* ════════════════════════════════════════
+   HPトップ「今月・来月の休み」カレンダー（おやすみポスターと同じ見た目） 2026-12-01
+   休み=赤・臨時休業=オレンジ・特別営業=緑。数字はどの日も同じ高さ。
+════════════════════════════════════════ */
+#calendar-area.cal-v2 { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.cal-v2 .cal-box { width: 350px; border-radius: 22px; overflow: hidden; background: #fff8ec; box-shadow: 0 6px 18px rgba(0,0,0,0.12); flex-shrink: 0;
+  font-family: 'Zen Maru Gothic', sans-serif; border: none;
+  background-image: radial-gradient(circle at 10px 10px, rgba(200,16,46,.06) 3px, transparent 4px); background-size: 26px 26px; }
+.cal-v2 .cal-header { background: #c8102e; color: #fff; padding: 12px 86px 12px 18px; position: relative; display: block;
+  border-bottom: 5px solid #f4b400; min-height: 74px; }
+.cal-v2 .cal-title { font-family: 'Dela Gothic One', 'Zen Maru Gothic', sans-serif; font-size: 26px; line-height: 1.1; white-space: nowrap; }
+.cal-v2 .cal-title .cal-m { font-size: 40px; color: #ffe08a; }
+.cal-v2 .cal-sub { font-size: 12px; font-weight: 700; opacity: .95; margin-top: 2px; }
+.cal-v2 .cal-pekin { position: absolute; right: 12px; top: 6px; height: 92px; transform: rotate(6deg); filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+.cal-v2 .cal-body { margin: 12px; background: #fff; border-radius: 16px; padding: 8px 8px 10px; }
+.cal-v2 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: none; border: none; }
+.cal-v2 .cal-dow { background: none; color: #3a2a1e; text-align: center; font-size: 13px; font-weight: 900; padding: 2px 0 4px; text-transform: none; letter-spacing: 0; }
+.cal-v2 .cal-dow.cal-sun { background: none; color: #e63946; }
+.cal-v2 .cal-dow.cal-sat { background: none; color: #2a6fdb; }
+.cal-v2 .cal-day { background: #faf6ef; border-radius: 10px; min-height: 46px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.cal-v2 .cal-day.cal-empty { background: transparent; }
+.cal-v2 .cal-num { font-size: 18px; font-weight: 900; color: #3a2a1e; line-height: 1; }
+.cal-v2 .cal-sun .cal-num { color: #e63946; }
+.cal-v2 .cal-sat .cal-num { color: #2a6fdb; }
+.cal-v2 .cal-lab { font-size: 9px; font-weight: 900; line-height: 1; height: 9px; color: #fff; white-space: nowrap; }
+.cal-v2 .cal-lab.cal-none { visibility: hidden; }
+.cal-v2 .cal-day.cal-off { background: #c8102e; }
+.cal-v2 .cal-day.cal-off .cal-num { color: #fff; }
+.cal-v2 .cal-day.cal-extra { background: #ff7b29; }
+.cal-v2 .cal-day.cal-open { background: #e3f6ea; box-shadow: inset 0 0 0 2px #2e9e5b; }
+.cal-v2 .cal-day.cal-open .cal-lab { color: #2e9e5b; }
+.cal-v2 .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 11px; font-weight: 700; color: #3a2a1e; padding: 0 12px 12px; }
+.cal-v2 .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
+@media (max-width: 760px) {
+  #calendar-area.cal-v2 { flex-direction: column; align-items: center; }
+  .cal-v2 .cal-box { width: 100%; max-width: 360px; }
+}
