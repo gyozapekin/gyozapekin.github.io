@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-11-30T09:15:00+09:00",
-  "updated_label": "2026-11-30 09:15",
+  "updated_at": "2026-12-01T09:20:00+09:00",
+  "updated_label": "2026-12-01 09:20",
   "hp": {
     "status": "ok",
-    "message": "11月29日(日)の実績。前週の同じ曜日(11月22日)との比較つき。取得は30日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月16日から11月28日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "11月30日(月)の実績。前週の同じ曜日(11月23日)との比較つき。取得は12月1日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月17日から11月29日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-11-29",
+      "as_of": "2026-11-30",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 29,
+      "users": 48,
       "users_delta": {
-        "pct": 11.5,
+        "pct": -9.4,
         "label": "前週同曜日比"
       },
-      "sessions": 32,
+      "sessions": 53,
       "sessions_delta": {
-        "pct": 10.3,
+        "pct": -1.9,
         "label": "前週同曜日比"
       },
-      "pageviews": 47,
+      "pageviews": 66,
       "pageviews_delta": {
-        "pct": 9.3,
+        "pct": -28.3,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 17,
+      "avg_engagement_sec": 10,
       "avg_engagement_delta": {
-        "pct": -26.1,
+        "pct": -73.0,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-22"
+      "compare_date": "2026-11-23"
     },
     "trend": [
-      {
-        "label": "11/16",
-        "full": "2026-11-16",
-        "value": 20
-      },
       {
         "label": "11/17",
         "full": "2026-11-17",
@@ -101,55 +96,60 @@
         "label": "11/29",
         "full": "2026-11-29",
         "value": 29
+      },
+      {
+        "label": "11/30",
+        "full": "2026-11-30",
+        "value": 48
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 12,
+        "value": 13,
         "full": "/"
       },
       {
         "label": "メニュー",
-        "value": 7,
+        "value": 13,
         "full": "/menu.html"
       },
       {
+        "label": "ギャラリー",
+        "value": 6,
+        "full": "/gallery.html"
+      },
+      {
+        "label": "ニュース記事(2026年7月18日)",
+        "value": 4,
+        "full": "/news/2026/07/18/abc19/"
+      },
+      {
         "label": "トップページ(index.html)",
-        "value": 4,
+        "value": 3,
         "full": "/index.html"
-      },
-      {
-        "label": "ニュース一覧",
-        "value": 4,
-        "full": "/news/"
-      },
-      {
-        "label": "ニュース記事(2026年11月29日 炭火焼豚)",
-        "value": 4,
-        "full": "/news/2026/11/29/sumibi-yakibuta/"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 21,
+        "value": 39,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 6,
+        "value": 9,
         "full": "google / organic"
       },
       {
         "label": "Yahoo!検索",
-        "value": 4,
+        "value": 3,
         "full": "yahoo / organic"
       },
       {
         "label": "Facebook",
-        "value": 1,
-        "full": "facebook.com / referral"
+        "value": 2,
+        "full": "m.facebook.com / referral"
       }
     ]
   },
