@@ -545,6 +545,24 @@ async function __devCopyProd(){
   </div>
 
   <div class="sec">
+    <div class="sec-head" style="background:#b45309">営業時間のお知らせ（短縮営業など）</div>
+    <div class="sec-body">
+      <p style="font-size:.83em;color:#475569;margin-bottom:12px">
+        営業はするけれど時間がいつもと違う日などのお知らせです。ここに入れた内容は、HPのカレンダーとおやすみポスターに自動で出ます。<br>
+        お休みにする日は、上の「特別休日・臨時休業」で設定してください。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;font-size:.84em;margin-bottom:12px">
+        <label>日付<br><input type="date" id="dnDate" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label>カレンダーに出す短い言葉（6文字まで）<br><input id="dnShort" maxlength="6" placeholder="例：〜20時" style="width:130px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label style="flex:1;min-width:220px">お知らせの文（40文字まで）<br><input id="dnText" maxlength="40" placeholder="例：夜8時までの営業です" style="width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <button class="cbtn cbtn-red" onclick="saveDayNote()">登録する</button>
+      </div>
+      <div id="dnEmpty" class="empty-state" style="display:none">お知らせの登録はありません</div>
+      <div class="special-list" id="dnList"></div>
+    </div>
+  </div>
+
+  <div class="sec">
     <div class="sec-head" style="background:#1e40af">📆 定休日の営業例外日</div>
     <div class="sec-body">
       <p style="font-size:.83em;color:#475569;margin-bottom:14px">
@@ -2403,6 +2421,7 @@ function renderSettingsPanel(){
   renderClosedDaySchedule();
   renderSpecialDateList();
   renderOpenExceptionList();
+  renderDayNoteList();
 }
 
 function _cdsAfterSave(msg){
@@ -2491,6 +2510,71 @@ async function cdsRestore(id){
   _cdsLog(s,'restore',`元に戻す：${_cdsFmt(e.from)}から「${_cdsDays(e.days)}」`);
   saveSettings(s);
   _cdsAfterSave('定休の予約を元に戻しました');
+}
+
+
+/* ── 営業時間のお知らせ（短縮営業など） 2026-12-01 ──
+   s.dayNotes={'YYYY-MM-DD':{short,text,updatedAt,by,deleted?,deletedAt?,deletedBy?}}
+   お休みの判定(specialDates)とは別。HPカレンダーとおやすみポスターに表示する */
+function renderDayNoteList(){
+  const s=getSettings();
+  const list=document.getElementById('dnList'),empty=document.getElementById('dnEmpty');
+  if(!list)return;
+  const dEl=document.getElementById('dnDate');if(dEl)dEl.min=todayKey();
+  const entries=Object.entries(s.dayNotes||{}).filter(([k,v])=>v&&v.text).sort(([a],[b])=>a.localeCompare(b));
+  if(!entries.length){empty.style.display='block';list.innerHTML='';return;}
+  empty.style.display='none';
+  list.innerHTML=entries.map(([k,v])=>{
+    const [y,m,d]=k.split('-').map(Number);const dow=new Date(y,m-1,d).getDay();
+    const del=!!v.deleted;
+    return `<div class="special-row"${del?' style="opacity:.55"':''}>
+      <div style="${del?'text-decoration:line-through':''}">
+        <span class="stype-badge" style="background:#fff3c4;color:#92400e">${_cdsEsc(v.short||'お知らせ')}</span>
+        <strong>${y}年${m}月${d}日（${DOW_NAMES[dow]}）</strong>
+        <span style="margin-left:6px">${_cdsEsc(v.text)}</span>
+        ${del?`<span style="font-size:.85em;color:#94a3b8;margin-left:6px">削除：${_cdsEsc(v.deletedBy||'')}</span>`:''}
+      </div>
+      <div class="act-btns">${del
+        ?`<button class="act-btn" onclick="restoreDayNote('${k}')">元に戻す</button>`
+        :`<button class="act-btn" onclick="editDayNote('${k}')">修正</button><button class="act-btn del" onclick="deleteDayNote('${k}')">削除</button>`}</div>
+    </div>`;
+  }).join('');
+}
+function editDayNote(k){
+  const v=(getSettings().dayNotes||{})[k];if(!v)return;
+  document.getElementById('dnDate').value=k;
+  document.getElementById('dnShort').value=v.short||'';
+  document.getElementById('dnText').value=v.text||'';
+  document.getElementById('dnText').focus();
+}
+async function saveDayNote(){
+  const k=document.getElementById('dnDate').value;
+  const short=(document.getElementById('dnShort').value||'').trim().slice(0,6);
+  const text=(document.getElementById('dnText').value||'').trim().slice(0,40);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){_cdsNotice('日付を選んでください。');return;}
+  if(!text){_cdsNotice('お知らせの文を入れてください。');return;}
+  const s=getSettings();if(!s.dayNotes)s.dayNotes={};
+  const old=s.dayNotes[k];
+  let msg=`${_cdsFmt(k)}（${DOW_NAMES[new Date(k+'T00:00').getDay()]}）に「${text}」のお知らせを出します。\nカレンダーのマスには「${short||'お知らせ'}」と出ます。`;
+  if(old&&!old.deleted)msg+=`\n今の「${old.text}」は書き換えになります。`;
+  if(!await _cdsAsk(msg))return;
+  s.dayNotes[k]={short,text,updatedAt:new Date().toISOString(),by:_cdsUser()};
+  saveSettings(s);
+  ['dnDate','dnShort','dnText'].forEach(id=>{document.getElementById(id).value='';});
+  renderDayNoteList();
+  if(typeof showUpdateToast==='function')showUpdateToast('お知らせを登録しました');
+}
+async function deleteDayNote(k){
+  const s=getSettings();const v=(s.dayNotes||{})[k];if(!v||v.deleted)return;
+  if(!await _cdsAsk(`${_cdsFmt(k)}の「${v.text}」を削除しますか？\n「元に戻す」で戻せます。`))return;
+  v.deleted=true;v.deletedAt=new Date().toISOString();v.deletedBy=_cdsUser();
+  saveSettings(s);renderDayNoteList();
+}
+async function restoreDayNote(k){
+  const s=getSettings();const v=(s.dayNotes||{})[k];if(!v||!v.deleted)return;
+  if(!await _cdsAsk(`${_cdsFmt(k)}の「${v.text}」を元に戻しますか？`))return;
+  delete v.deleted;delete v.deletedAt;delete v.deletedBy;v.updatedAt=new Date().toISOString();
+  saveSettings(s);renderDayNoteList();
 }
 
 /* Special dates list */
@@ -2889,6 +2973,14 @@ function _settingsDiffLines(o,n){
   const dlo=o.deadlines||{},dln=n.deadlines||{};
   [...new Set([...Object.keys(dlo),...Object.keys(dln)])].sort().forEach(k=>{
     if(dlo[k]!==dln[k])out.push(`${_ymJa(k)}の希望締切：${dlo[k]||'なし'} を ${dln[k]||'なし'} に変更`);
+  });
+  const no=o.dayNotes||{},nn=n.dayNotes||{};
+  [...new Set([...Object.keys(no),...Object.keys(nn)])].sort().forEach(k=>{
+    const a=no[k]&&!no[k].deleted?no[k]:null,b=nn[k]&&!nn[k].deleted?nn[k]:null;
+    if(JSON.stringify(a&&[a.short,a.text])===JSON.stringify(b&&[b.short,b.text]))return;
+    if(!a)out.push(`${_mdJa(k)} のお知らせ「${b.text}」を登録`);
+    else if(!b)out.push(`${_mdJa(k)} のお知らせ「${a.text}」を削除`);
+    else out.push(`${_mdJa(k)} のお知らせ：「${a.text}」を「${b.text}」に変更`);
   });
   if(JSON.stringify(o.closedDaySchedule||[])!==JSON.stringify(n.closedDaySchedule||[]))out.push('定休日の曜日設定（いつから）を変更');
   if(JSON.stringify(o.defaultClosedDays||null)!==JSON.stringify(n.defaultClosedDays||null))out.push('定休曜日（これまでの設定）を変更');

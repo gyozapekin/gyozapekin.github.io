@@ -76,7 +76,7 @@
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Dela+Gothic+One&display=swap">
-    <link rel="stylesheet" href="../css/calendar-v2.css?v=20261201c">
+    <link rel="stylesheet" href="../css/calendar-v2.css?v=20261201d">
 </head>
 <body>
     <div class="site-wrapper">
@@ -157,6 +157,8 @@
                 var defaultClosedDays = [2, 3];
                 var specialDates = {};
                 var closedDaySchedule = [];
+                var dayNotes = {};
+                function noteAt(key) { var v = dayNotes[key]; return (v && !v.deleted && v.text) ? v : null; }
                 // 定休スケジュール（適用開始日つき）：その日以前で一番新しい有効な行の曜日を使う
                 function activeSchedule() {
                     return (closedDaySchedule || []).filter(function (e) {
@@ -238,6 +240,8 @@
                         } else if (dayClosed.indexOf(dayOfWeek) !== -1) {
                             kind = 'cal-off'; lab = 'Closed';
                         }
+                        // 営業時間のお知らせ（短縮営業など）
+                        if (!kind && noteAt(key)) { kind = 'cal-note'; lab = 'Notice'; }
                         var cell = document.createElement('div');
                         cell.className = 'cal-day' + (dayOfWeek === 0 ? ' cal-sun' : '') + (dayOfWeek === 6 ? ' cal-sat' : '') + (kind ? ' ' + kind : '');
                         var num = document.createElement('span');
@@ -256,6 +260,14 @@
                     legend.className = 'cal-legend';
                     legend.innerHTML = '<span><i style="background:#c8102e"></i>Closed</span><span><i style="background:#ff7b29"></i>Extra closing day</span><span><i style="background:#e3f6ea;box-shadow:inset 0 0 0 2px #2e9e5b"></i>Special opening day</span>';
                     box.appendChild(legend);
+                    var nl = [];
+                    for (var nd = 1; nd <= daysInMonth; nd++) { var nk = dateKey(year, month, nd), nv = noteAt(nk); if (nv) nl.push(MONTH_SHORT[month] + ' ' + nd + ' (' + DOW_NAMES[new Date(year, month, nd).getDay()] + '): ' + nv.text); }
+                    if (nl.length) {
+                        var notesEl = document.createElement('div');
+                        notesEl.className = 'cal-notes';
+                        nl.forEach(function (t) { var row = document.createElement('div'); row.textContent = t; notesEl.appendChild(row); });
+                        box.appendChild(notesEl);
+                    }
                     return box;
                 }
                 function renderCalendars(closedDays) {
@@ -282,6 +294,7 @@
                     if (Array.isArray(settings.defaultClosedDays)) defaultClosedDays = settings.defaultClosedDays;
                     if (settings.specialDates && typeof settings.specialDates === 'object') specialDates = settings.specialDates;
                     if (Array.isArray(settings.closedDaySchedule)) closedDaySchedule = settings.closedDaySchedule;
+                    if (settings.dayNotes && typeof settings.dayNotes === 'object') dayNotes = settings.dayNotes;
                     renderCalendars(defaultClosedDays);
                 }
                 fetch(FB_URL)

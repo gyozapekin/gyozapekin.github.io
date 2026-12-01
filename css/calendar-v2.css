@@ -30,6 +30,9 @@
 .cal-v2 .cal-day.cal-extra { background: #ff7b29; }
 .cal-v2 .cal-day.cal-open { background: #e3f6ea; box-shadow: inset 0 0 0 2px #2e9e5b; }
 .cal-v2 .cal-day.cal-open .cal-lab { color: #2e9e5b; }
+.cal-v2 .cal-day.cal-note { background: #fff3c4; box-shadow: inset 0 0 0 2px #f4b400; }
+.cal-v2 .cal-day.cal-note .cal-lab { color: #92400e; }
+.cal-v2 .cal-notes { margin: -4px 12px 12px; background: #fff3c4; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #3a2a1e; line-height: 1.5; }
 .cal-v2 .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 11px; font-weight: 700; color: #3a2a1e; padding: 0 12px 12px; }
 .cal-v2 .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
 /* 少し狭い画面：左右に並べたまま、見出しと北京ちゃんを小さめに */

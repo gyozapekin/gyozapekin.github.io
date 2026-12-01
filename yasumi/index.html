@@ -65,6 +65,9 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
 .day.extra{background:#ff7b29}
 .day.open{background:#e3f6ea;border:4px solid var(--green)}
 .day.open .lab{color:var(--green)}
+.day.note{background:#fff3c4;border:4px solid var(--gold)}
+.day.note .lab{color:#92400e}
+.info .tag.y{background:var(--gold);color:#3a2a1e}
 .day.today::after{content:'';position:absolute;inset:-5px;border:4px dashed var(--gold);border-radius:26px}
 
 .info{margin:22px 50px 0;font-size:31px;font-weight:700;line-height:1.55}
@@ -108,7 +111,7 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
 (function(){
   var FB_URL='https://pekin-shift-default-rtdb.asia-southeast1.firebasedatabase.app/pekin/db/pekin_settings.json';
   var DOW=['日','月','火','水','木','金','土'];
-  var S={defaultClosedDays:[2,3],specialDates:{},closedDaySchedule:[]};
+  var S={defaultClosedDays:[2,3],specialDates:{},closedDaySchedule:[],dayNotes:{}};
   var now=new Date();
   var Y=now.getFullYear(),M=now.getMonth();
   var FMT='a4';
@@ -128,11 +131,13 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
   function active(){return (S.closedDaySchedule||[]).filter(function(e){return e&&!e.canceled&&typeof e.from==='string'&&Array.isArray(e.days);})
     .slice().sort(function(a,b){return a.from<b.from?-1:(a.from>b.from?1:0);});}
   function closedDows(k){var r=null,a=active();for(var i=0;i<a.length;i++){if(a[i].from<=k)r=a[i].days;else break;}return r||S.defaultClosedDays||[2,3];}
+  function note(k){var v=(S.dayNotes||{})[k];return (v&&!v.deleted&&v.text)?v:null;}
   function status(y,m,d){
     var k=key(y,m,d),dow=new Date(y,m,d).getDay(),sp=(S.specialDates||{})[k],reg=closedDows(k).indexOf(dow)!==-1;
     if(sp&&sp.type==='open')return reg?{t:'open',lab:'営業します'}:{t:'normal'};
     if(sp)return {t:'extra',lab:(sp.label&&sp.label.length>=2&&sp.label.length<=5)?sp.label:'おやすみ'};
     if(reg)return {t:'off',lab:'おやすみ'};
+    var nt=note(k);if(nt)return {t:'note',lab:nt.short||'お知らせ'};
     return {t:'normal'};
   }
 
@@ -176,7 +181,7 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
     var cells='',extras=[],opens=[];
     for(var e=0;e<first;e++)cells+='<div class="day empty"></div>';
     for(var d=1;d<=last;d++){var st=status(Y,M,d),dow=new Date(Y,M,d).getDay(),k=key(Y,M,d);
-      var c='day'+(dow===0?' sun':'')+(dow===6?' sat':'')+(st.t==='off'?' off':'')+(st.t==='extra'?' off extra':'')+(st.t==='open'?' open':'');
+      var c='day'+(dow===0?' sun':'')+(dow===6?' sat':'')+(st.t==='off'?' off':'')+(st.t==='extra'?' off extra':'')+(st.t==='open'?' open':'')+(st.t==='note'?' note':'');
       cells+='<div class="'+c+'"><div class="n">'+d+'</div>'+(st.lab?'<div class="lab">'+esc(st.lab)+'</div>':'<div class="lab none">　</div>')+'</div>';
       if(st.t==='extra')extras.push({k:k,lab:st.lab});if(st.t==='open')opens.push({k:k,lab:''});}
     var n=changeNotice();
@@ -189,6 +194,8 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
       +'<div class="grid">'+cells+'</div></div>';
     html+='<div class="info"><div class="row"><span class="tag">定休日</span><span>'+esc(regularText())+'</span></div>';
     if(extras.length)html+='<div class="row"><span class="tag o">臨時休業</span><span>'+esc(groupDates(extras).join('、'))+'</span></div>';
+    var notes=[];for(var dd=1;dd<=last;dd++){var nk=key(Y,M,dd),nv=note(nk);if(nv)notes.push(mdw(nk)+' '+nv.text);}
+    notes.forEach(function(t){html+='<div class="row"><span class="tag y">営業時間</span><span>'+esc(t)+'</span></div>';});
     if(opens.length)html+='<div class="row"><span class="tag g">特別営業</span><span>'+esc(groupDates(opens).join('、'))+'</span></div>';
     html+='</div><div class="foot"><div class="name">海鮮餃子 北京</div><div class="right">枚方市宮之阪1-19-2　TEL 072-849-0433<br>最新のおやすみは gyozapekin.com で</div></div>';
     p.innerHTML=html;
@@ -236,6 +243,7 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
       if(Array.isArray(s.defaultClosedDays))S.defaultClosedDays=s.defaultClosedDays;
       if(s.specialDates&&typeof s.specialDates==='object')S.specialDates=s.specialDates;
       if(Array.isArray(s.closedDaySchedule))S.closedDaySchedule=s.closedDaySchedule;
+      if(s.dayNotes&&typeof s.dayNotes==='object')S.dayNotes=s.dayNotes;
     }
     render();
   }
