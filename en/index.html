@@ -75,6 +75,8 @@
     </script>
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Dela+Gothic+One&display=swap">
+    <link rel="stylesheet" href="../css/calendar-v2.css?v=20261201c">
 </head>
 <body>
     <div class="site-wrapper">
@@ -140,7 +142,7 @@
             <section class="section">
                 <h2>Regular Closed Days (This Month &amp; Next Month)</h2>
                 <p id="calendar-desc" style="font-size:12px; color:#666; margin-bottom:12px;">We are closed on Tuesdays. Wednesdays are irregular closing days and are currently closed. Extra closing days are shown in red; special opening days are shown in green.</p>
-                <div id="calendar-area" style="display:flex; flex-wrap:wrap; gap:16px; justify-content:center;"></div>
+                <div id="calendar-area" class="cal-v2"></div>
             </section>
             <!-- カレンダー描画用JS（日本語版と共通のdb.jsonを使用、表示のみ英語化） -->
             <style>
@@ -193,23 +195,25 @@
                             break;
                         }
                     }
-                    el.textContent = text + ' Extra closing days are shown in red; special opening days are shown in green.';
+                    el.textContent = text;
                 }
                 function renderMonth(year, month, closedDays) {
+                    // おやすみポスターと同じ見た目（css/calendar-v2.css）。数字はどの日も同じ高さ
                     var box = document.createElement('div');
                     box.className = 'cal-box';
                     var header = document.createElement('div');
                     header.className = 'cal-header';
-                    header.innerHTML = '<span class="cal-year">' + year + '</span>' +
-                        '<span class="cal-month-en">' + MONTH_EN[month] + '</span>';
+                    header.innerHTML = '<div class="cal-title"><span class="cal-m" style="font-size:30px">' + MONTH_EN[month] + '</span></div>' +
+                        '<div class="cal-sub">' + year + ' / Closed days</div>' +
+                        '<img class="cal-pekin" src="/yasumi/img/pekin_oyasumi.png" alt="" loading="lazy">';
                     box.appendChild(header);
+                    var body = document.createElement('div');
+                    body.className = 'cal-body';
                     var grid = document.createElement('div');
                     grid.className = 'cal-grid';
                     for (var w = 0; w < 7; w++) {
                         var dow = document.createElement('div');
-                        dow.className = 'cal-dow';
-                        if (w === 0) dow.classList.add('cal-sun');
-                        if (w === 6) dow.classList.add('cal-sat');
+                        dow.className = 'cal-dow' + (w === 0 ? ' cal-sun' : '') + (w === 6 ? ' cal-sat' : '');
                         dow.textContent = DOW_NAMES[w];
                         grid.appendChild(dow);
                     }
@@ -217,47 +221,41 @@
                     var daysInMonth = new Date(year, month + 1, 0).getDate();
                     for (var e = 0; e < firstDay; e++) {
                         var empty = document.createElement('div');
-                        empty.className = 'cal-empty';
+                        empty.className = 'cal-day cal-empty';
                         grid.appendChild(empty);
                     }
                     for (var d = 1; d <= daysInMonth; d++) {
-                        var cell = document.createElement('div');
-                        cell.className = 'cal-day';
                         var dayOfWeek = new Date(year, month, d).getDay();
                         var key = dateKey(year, month, d);
                         var special = specialDates[key] || null;
                         var dayClosed = closedDowsAt(key);
-                        if (dayOfWeek === 0) cell.classList.add('cal-sun');
-                        if (dayOfWeek === 6) cell.classList.add('cal-sat');
+                        var kind = '', lab = '';
+                        if (special && special.type === 'open') {
+                            // 定休の曜日を営業にした日だけ「特別営業」（もともと営業日なら通常表示）
+                            if (dayClosed.indexOf(dayOfWeek) !== -1) { kind = 'cal-open'; lab = 'Open'; }
+                        } else if (special) {
+                            kind = 'cal-off cal-extra'; lab = 'Closed';
+                        } else if (dayClosed.indexOf(dayOfWeek) !== -1) {
+                            kind = 'cal-off'; lab = 'Closed';
+                        }
+                        var cell = document.createElement('div');
+                        cell.className = 'cal-day' + (dayOfWeek === 0 ? ' cal-sun' : '') + (dayOfWeek === 6 ? ' cal-sat' : '') + (kind ? ' ' + kind : '');
                         var num = document.createElement('span');
                         num.className = 'cal-num';
                         num.textContent = d;
                         cell.appendChild(num);
-                        if (special && special.type !== 'open') {
-                            cell.classList.add('cal-closed');
-                            cell.classList.add('cal-extra');
-                            var label = document.createElement('span');
-                            label.className = 'cal-rest';
-                            // 英語表示: 「臨」→「Closed」
-                            label.textContent = 'Closed';
-                            cell.appendChild(label);
-                        } else if (special && special.type === 'open') {
-                            if (dayClosed.indexOf(dayOfWeek) !== -1) {
-                                var openLabel = document.createElement('span');
-                                openLabel.className = 'cal-special-open';
-                                openLabel.textContent = 'Open';
-                                cell.appendChild(openLabel);
-                            }
-                        } else if (dayClosed.indexOf(dayOfWeek) !== -1) {
-                            cell.classList.add('cal-closed');
-                            var rest = document.createElement('span');
-                            rest.className = 'cal-rest';
-                            rest.textContent = 'Closed';
-                            cell.appendChild(rest);
-                        }
+                        var lb = document.createElement('span');
+                        lb.className = 'cal-lab' + (lab ? '' : ' cal-none');
+                        lb.textContent = lab || '\u3000';
+                        cell.appendChild(lb);
                         grid.appendChild(cell);
                     }
-                    box.appendChild(grid);
+                    body.appendChild(grid);
+                    box.appendChild(body);
+                    var legend = document.createElement('div');
+                    legend.className = 'cal-legend';
+                    legend.innerHTML = '<span><i style="background:#c8102e"></i>Closed</span><span><i style="background:#ff7b29"></i>Extra closing day</span><span><i style="background:#e3f6ea;box-shadow:inset 0 0 0 2px #2e9e5b"></i>Special opening day</span>';
+                    box.appendChild(legend);
                     return box;
                 }
                 function renderCalendars(closedDays) {
