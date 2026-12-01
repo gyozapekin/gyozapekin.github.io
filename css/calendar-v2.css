@@ -2,8 +2,8 @@
    HPトップ「今月・来月の休み」カレンダー（おやすみポスターと同じ見た目） 2026-12-01
    休み=赤・臨時休業=オレンジ・特別営業=緑。数字はどの日も同じ高さ。
 ════════════════════════════════════════ */
-#calendar-area.cal-v2 { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
-.cal-v2 .cal-box { width: 350px; border-radius: 22px; overflow: hidden; background: #fff8ec; box-shadow: 0 6px 18px rgba(0,0,0,0.12); flex-shrink: 0;
+#calendar-area.cal-v2 { display: flex; flex-wrap: nowrap; gap: 18px; justify-content: center; align-items: flex-start; }
+.cal-v2 .cal-box { flex: 1 1 0; min-width: 0; max-width: 350px; border-radius: 22px; overflow: hidden; background: #fff8ec; box-shadow: 0 6px 18px rgba(0,0,0,0.12); flex-shrink: 0;
   font-family: 'Zen Maru Gothic', sans-serif; border: none;
   background-image: radial-gradient(circle at 10px 10px, rgba(200,16,46,.06) 3px, transparent 4px); background-size: 26px 26px; }
 .cal-v2 .cal-header { background: #c8102e; color: #fff; padding: 12px 86px 12px 18px; position: relative; display: block;
@@ -31,7 +31,28 @@
 .cal-v2 .cal-day.cal-open .cal-lab { color: #2e9e5b; }
 .cal-v2 .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 11px; font-weight: 700; color: #3a2a1e; padding: 0 12px 12px; }
 .cal-v2 .cal-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 4px; }
-@media (max-width: 760px) {
+/* 少し狭い画面：左右に並べたまま、見出しと北京ちゃんを小さめに */
+@media (max-width: 900px) {
+  #calendar-area.cal-v2 { gap: 12px; }
+  .cal-v2 .cal-header { padding: 10px 70px 10px 14px; min-height: 64px; }
+  .cal-v2 .cal-title { font-size: 21px; }
+  .cal-v2 .cal-title .cal-m { font-size: 32px; }
+  .cal-v2 .cal-pekin { height: 76px; right: 8px; }
+  .cal-v2 .cal-body { margin: 8px; padding: 6px 5px 8px; }
+  .cal-v2 .cal-grid { gap: 3px; }
+  .cal-v2 .cal-num { font-size: 16px; }
+  .cal-v2 .cal-lab { font-size: 8px; height: 8px; }
+  .cal-v2 .cal-day { min-height: 42px; }
+}
+/* スマホの幅：縦に並べる */
+@media (max-width: 620px) {
   #calendar-area.cal-v2 { flex-direction: column; align-items: center; }
-  .cal-v2 .cal-box { width: 100%; max-width: 360px; }
+  .cal-v2 .cal-box { width: 100%; max-width: 360px; flex: none; }
+  .cal-v2 .cal-header { padding: 12px 86px 12px 18px; min-height: 74px; }
+  .cal-v2 .cal-title { font-size: 26px; }
+  .cal-v2 .cal-title .cal-m { font-size: 40px; }
+  .cal-v2 .cal-pekin { height: 92px; right: 12px; }
+  .cal-v2 .cal-num { font-size: 18px; }
+  .cal-v2 .cal-lab { font-size: 9px; height: 9px; }
+  .cal-v2 .cal-day { min-height: 46px; }
 }
