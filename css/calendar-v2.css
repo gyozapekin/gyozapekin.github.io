@@ -2,8 +2,9 @@
    HPトップ「今月・来月の休み」カレンダー（おやすみポスターと同じ見た目） 2026-12-01
    休み=赤・臨時休業=オレンジ・特別営業=緑。数字はどの日も同じ高さ。
 ════════════════════════════════════════ */
-#calendar-area.cal-v2 { display: flex; flex-wrap: nowrap; gap: 18px; justify-content: center; align-items: flex-start; }
-.cal-v2 .cal-box { flex: 1 1 0; min-width: 0; max-width: 350px; border-radius: 22px; overflow: hidden; background: #fff8ec; box-shadow: 0 6px 18px rgba(0,0,0,0.12); flex-shrink: 0;
+/* 旧カレンダー用の「幅720以下で縦」（style.css）より、こちらを優先する */
+#calendar-area.cal-v2 { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 18px; justify-content: center; align-items: flex-start; }
+.cal-v2 .cal-box { flex: 1 1 0; min-width: 0; width: auto; max-width: 350px; border-radius: 22px; overflow: hidden; background: #fff8ec; box-shadow: 0 6px 18px rgba(0,0,0,0.12); flex-shrink: 0;
   font-family: 'Zen Maru Gothic', sans-serif; border: none;
   background-image: radial-gradient(circle at 10px 10px, rgba(200,16,46,.06) 3px, transparent 4px); background-size: 26px 26px; }
 .cal-v2 .cal-header { background: #c8102e; color: #fff; padding: 12px 86px 12px 18px; position: relative; display: block;
