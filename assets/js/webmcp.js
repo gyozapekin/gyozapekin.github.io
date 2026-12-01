@@ -82,7 +82,9 @@
       if (!s || typeof s !== 'object') s = {};
       return {
         defaultClosedDays: Array.isArray(s.defaultClosedDays) ? s.defaultClosedDays : null,
-        specialDates: (s.specialDates && typeof s.specialDates === 'object') ? s.specialDates : {}
+        specialDates: (s.specialDates && typeof s.specialDates === 'object') ? s.specialDates : {},
+        closedDaySchedule: Array.isArray(s.closedDaySchedule) ? s.closedDaySchedule : [],
+        dayNotes: (s.dayNotes && typeof s.dayNotes === 'object') ? s.dayNotes : {}
       };
     }
 
@@ -99,8 +101,18 @@
     return chain.catch(function () {
       // 最後の砦: shop.json に書いてある休業曜日
       var closed = (shop.hours.closedDays || []).map(function (d) { return WD.indexOf(d); });
-      return { defaultClosedDays: closed, specialDates: {} };
+      return { defaultClosedDays: closed, specialDates: {}, closedDaySchedule: [], dayNotes: {} };
     });
+  }
+
+  /* シフト管理アプリと同じ判定：その日以前で一番新しい有効な定休の行（適用開始日つき） */
+  function closedDowsAt(cal, key) {
+    var a = (cal.closedDaySchedule || []).filter(function (e) {
+      return e && !e.canceled && typeof e.from === 'string' && Array.isArray(e.days);
+    }).sort(function (x, y) { return x.from < y.from ? -1 : (x.from > y.from ? 1 : 0); });
+    var r = null;
+    for (var i = 0; i < a.length; i++) { if (a[i].from <= key) r = a[i].days; else break; }
+    return r || cal.defaultClosedDays || [];
   }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -188,21 +200,22 @@
             var key = d.y + '-' + pad(d.m) + '-' + pad(d.d);
             var dow = new Date(d.y, d.m - 1, d.d).getDay();
             var special = cal.specialDates[key];
+            var regular = closedDowsAt(cal, key).indexOf(dow) >= 0;
+            var dn = cal.dayNotes[key];
+            var notice = (dn && !dn.deleted && dn.text) ? dn.text : null;
             var open, reason;
 
             if (special) {
               if (special.type === 'open') {
                 open = true;
-                reason = '臨時営業' + (special.label ? '（' + special.label + '）' : '');
+                reason = regular ? '臨時営業（本来は定休日）' : '通常営業日';
               } else {
                 open = false;
-                reason = special.label || '臨時休業';
+                reason = (special.label && special.label.length >= 2) ? special.label : '臨時休業';
               }
-            } else if ((cal.defaultClosedDays || []).indexOf(dow) >= 0) {
+            } else if (regular) {
               open = false;
-              reason = dow === 2 ? '定休日（火曜日）'
-                : dow === 3 ? '水曜日は不定休で、現在は休業しています'
-                : WD_JA[dow] + '曜日は休業日です';
+              reason = '定休日（' + WD_JA[dow] + '曜日）';
             } else {
               open = true;
               reason = '通常営業日';
@@ -215,6 +228,7 @@
               reason: reason,
               hours: open ? s.hours.open + '〜' + s.hours.close : null,
               lastOrder: open ? s.hours.lastOrder : null,
+              notice: open ? notice : null,
               note: '最新のお休みはトップページのカレンダーにも掲載しています',
               telephone: s.telephoneDisplay
             });

@@ -70,6 +70,7 @@
         "@type": "OpeningHoursSpecification",
         "dayOfWeek": [
           "https://schema.org/Monday",
+          "https://schema.org/Wednesday",
           "https://schema.org/Thursday",
           "https://schema.org/Friday",
           "https://schema.org/Saturday",
@@ -81,12 +82,6 @@
       {
         "@type": "OpeningHoursSpecification",
         "dayOfWeek": "https://schema.org/Tuesday",
-        "opens": "00:00",
-        "closes": "00:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "https://schema.org/Wednesday",
         "opens": "00:00",
         "closes": "00:00"
       }
@@ -134,7 +129,7 @@
       {
         "@type": "PropertyValue",
         "name": "定休日",
-        "value": "火曜日（水曜日は不定休）"
+        "value": "火曜日"
       },
       {
         "@type": "PropertyValue",
@@ -379,7 +374,7 @@
             <!-- カレンダーセクション -->
             <section class="section">
                 <h2>今月・来月の休み</h2>
-                <p id="calendar-desc" style="font-size:12px; color:#666; margin-bottom:12px;">定休日は火曜日です。水曜日は不定休で、現在は休業しています。</p>
+                <p id="calendar-desc" style="font-size:12px; color:#666; margin-bottom:12px;">定休日は毎週火曜日です。</p>
                 <div id="calendar-area" class="cal-v2"></div>
             </section>
             <!-- カレンダーJavaScript（db.jsonから定休日・臨・臨時営業を取得） -->
@@ -427,9 +422,7 @@
                     var now = new Date();
                     var today = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
                     var cur = closedDowsAt(today);
-                    var text = sameDays(cur, [2, 3])
-                        ? '定休日は火曜日です。水曜日は不定休で、現在は休業しています。'
-                        : daysText(cur);
+                    var text = daysText(cur);
                     // 表示中のカレンダーの範囲で定休が切り替わる予定があれば案内する
                     var a = activeSchedule();
                     for (var i = 0; i < a.length; i++) {
@@ -659,7 +652,7 @@
                     <tr><th>電話</th><td><a href="tel:0728490433">072-849-0433</a></td></tr>
                     <tr><th>FAX</th><td>072-849-0606</td></tr>
                     <tr><th>営業時間</th><td>11:30〜22:00（ラストオーダー 21:30）</td></tr>
-                    <tr><th>定休日</th><td>火曜日（水曜日は不定休）</td></tr>
+                    <tr><th>定休日</th><td>火曜日</td></tr>
                     <tr><th>アクセス</th><td>京阪電車「宮之阪駅」徒歩約2分<br>京阪電車「枚方市駅」徒歩約10分</td></tr>
                     <tr><th>駐車場</th><td>有（4台）※満車の場合は隣のコインパーキングをご利用ください</td></tr>
                 </table>

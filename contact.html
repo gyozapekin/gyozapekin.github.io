@@ -71,7 +71,7 @@
                         <dt>営業時間</dt>
                         <dd>11:30～22:00（ラストオーダー 21:30）</dd>
                         <dt>定休日</dt>
-                        <dd>火曜日（水曜日は不定休）</dd>
+                        <dd>火曜日</dd>
                         <dt>アクセス</dt>
                         <dd>京阪電車「宮之阪駅」徒歩約2分<br>京阪電車「枚方市駅」徒歩約10分</dd>
                         <dt>駐車場</dt>
@@ -163,7 +163,11 @@
     </div>
     <script>
         // 送信完了メッセージ表示
-        if (window.locat
+        if (window.location.search.includes('sent=1') && document.getElementById('sent-msg')) {
+            document.getElementById('sent-msg').style.display = 'block';
+            window.scrollTo(0, document.getElementById('sent-msg').offsetTop - 100);
+        }
+    </script>
     <script>
       document.querySelectorAll('.site-nav li.has-dropdown > a').forEach(function(a){
         a.addEventListener('click', function(e){

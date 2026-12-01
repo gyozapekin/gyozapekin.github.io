@@ -30,22 +30,22 @@
     "lastOrder": "21:30",
     "openDays": [
       "Monday",
+      "Wednesday",
       "Thursday",
       "Friday",
       "Saturday",
       "Sunday"
     ],
     "closedDays": [
-      "Tuesday",
-      "Wednesday"
+      "Tuesday"
     ],
-    "closedLabel": "火曜日（水曜日は不定休）",
-    "closedNote": "定休日は火曜日です。水曜日は不定休で、現在は調理スタッフの都合により休業しています。調理スタッフが増えた際は水曜日の営業を予定しています。当月と翌月の休みはトップページのカレンダーに掲載しています。",
+    "closedLabel": "火曜日",
+    "closedNote": "定休日は毎週火曜日です。2026年12月9日から水曜日も営業しています（12月8日までは水曜日もお休み）。臨時休業や営業時間のお知らせを含む当月と翌月のお休みはトップページのカレンダーに掲載しています。",
     "calendarSource": {
       "primary": "https://pekin-shift-default-rtdb.asia-southeast1.firebasedatabase.app/pekin/db/pekin_settings.json",
       "fallback": "https://gyozapekin.com/shift/db.json",
       "keys": {
-        "defaultClosedDays": "0=日曜 から 6=土曜 の配列。現在は [2, 3]",
+        "defaultClosedDays": "0=日曜 から 6=土曜 の配列。2026年12月9日からは [2]（火曜）。いつからの定休かは closedDaySchedule に入る",
         "specialDates": "YYYY-MM-DD ごとの臨時休業・臨時営業"
       }
     }
