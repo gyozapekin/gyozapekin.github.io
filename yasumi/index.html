@@ -70,6 +70,23 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
 .info .tag.y{background:var(--gold);color:#3a2a1e}
 .day.today::after{content:'';position:absolute;inset:-5px;border:4px dashed var(--gold);border-radius:26px}
 
+/* テロップ（営業時間のお知らせを目立たせる帯・2026-12-01） */
+.telop{margin:0;background:var(--ink);border-bottom:8px solid var(--gold);padding:18px 50px;display:flex;flex-direction:column;gap:10px}
+.telop .row{display:flex;align-items:center;gap:22px}
+.telop .badge{flex:none;background:var(--red);color:#fff;font-weight:900;font-size:34px;border-radius:14px;padding:6px 18px;letter-spacing:.06em}
+.telop .tmsg{color:#fff;font-weight:900;font-size:40px;line-height:1.2;white-space:nowrap}
+.telop .tmsg .t{color:#ffe08a;font-size:56px;margin-left:8px}
+.poster.f916 .telop{padding:28px 50px}.poster.f916 .telop .tmsg .t{font-size:60px}
+.poster.f45 .telop{padding:12px 46px}.poster.f45 .telop .tmsg{font-size:36px}.poster.f45 .telop .tmsg .t{font-size:50px}
+/* SNS用 4:5 は縦が短いので、お知らせ枠・カレンダー・下の帯を詰める */
+.poster.f45 .notice{margin-top:16px;min-height:118px;padding:12px 24px 12px 170px;border-width:5px}
+.poster.f45 .notice img{height:150px;left:20px}
+.poster.f45 .notice .big{font-size:34px}.poster.f45 .notice .small{font-size:26px;margin-top:2px}
+.poster.f45 .cal{margin-top:16px;padding:12px 22px 16px}
+.poster.f45 .dow div{font-size:28px;padding:2px 0}
+.poster.f45 .day{gap:2px}.poster.f45 .day .lab{font-size:20px;height:20px}
+.poster.f45 .info{margin-top:14px;line-height:1.4}
+.poster.f45 .foot{margin-top:14px;padding:14px 50px;font-size:24px}.poster.f45 .foot .name{font-size:34px}
 .info{margin:22px 50px 0;font-size:31px;font-weight:700;line-height:1.55}
 .info .row{display:flex;gap:14px;align-items:flex-start}
 .info .tag{flex:none;background:var(--red);color:#fff;border-radius:12px;padding:2px 14px;font-size:26px;margin-top:5px}
@@ -189,13 +206,16 @@ body{font-family:'Zen Maru Gothic',sans-serif;background:#e9e2d6;color:var(--ink
       +'<div class="title"><span class="m">'+(M+1)+'</span>月のおやすみ</div>'
       +'<div class="sub">'+Y+'年'+(M+1)+'月　ご来店の前にチェックしてね！</div>'
       +'<img class="pekin" src="img/pekin_oyasumi.png" alt=""></div>';
+    var notes=[];for(var dd=1;dd<=last;dd++){var nk=key(Y,M,dd),nv=note(nk);if(nv&&status(Y,M,dd).t==='note')notes.push({k:nk,v:nv});}
+    if(notes.length)html+='<div class="telop" id="telop">'+notes.map(function(x){var t=parseKey(x.k);
+      return '<div class="row"><span class="badge">'+((t.getMonth()===11&&t.getDate()===31)?'大みそか':'お知らせ')+'</span>'
+        +'<span class="tmsg"><span class="d">'+esc(md(x.k)+'('+DOW[t.getDay()]+')は')+'</span><span class="t">'+esc(x.v.text)+'</span></span></div>';}).join('')+'</div>';
     if(n)html+='<div class="notice '+n.cls+'"><img src="img/'+n.img+'" alt=""><div class="big">'+esc(n.big)+'</div><div class="small">'+esc(n.small)+'</div></div>';
     html+='<div class="cal"><div class="dow">'+DOW.map(function(w,i){return '<div class="'+(i===0?'sun':i===6?'sat':'')+'">'+w+'</div>';}).join('')+'</div>'
       +'<div class="grid">'+cells+'</div></div>';
     html+='<div class="info"><div class="row"><span class="tag">定休日</span><span>'+esc(regularText())+'</span></div>';
     if(extras.length)html+='<div class="row"><span class="tag o">臨時休業</span><span>'+esc(groupDates(extras).join('、'))+'</span></div>';
-    var notes=[];for(var dd=1;dd<=last;dd++){var nk=key(Y,M,dd),nv=note(nk);if(nv)notes.push(mdw(nk)+' '+nv.text);}
-    notes.forEach(function(t){html+='<div class="row"><span class="tag y">営業時間</span><span>'+esc(t)+'</span></div>';});
+    /* 営業時間のお知らせは上のテロップに出す（同じ内容を二度書かない） */
     if(opens.length)html+='<div class="row"><span class="tag g">特別営業</span><span>'+esc(groupDates(opens).join('、'))+'</span></div>';
     html+='</div><div class="foot"><div class="name">海鮮餃子 北京</div><div class="right">枚方市宮之阪1-19-2　TEL 072-849-0433<br>最新のおやすみは gyozapekin.com で</div></div>';
     p.innerHTML=html;
