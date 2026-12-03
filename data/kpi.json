@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-02T10:02:00+09:00",
-  "updated_label": "2026-12-02 10:02",
+  "updated_at": "2026-12-03T10:03:00+09:00",
+  "updated_label": "2026-12-03 10:03",
   "hp": {
     "status": "ok",
-    "message": "12月1日(火)の実績。前週の同じ曜日(11月24日)との比較つき。取得は12月2日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月18日から11月30日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月2日(水)の実績。前週の同じ曜日(11月25日)との比較つき。取得は12月3日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月19日から12月1日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-01",
+      "as_of": "2026-12-02",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 28,
+      "users": 25,
       "users_delta": {
-        "pct": -9.7,
+        "pct": -3.8,
         "label": "前週同曜日比"
       },
-      "sessions": 33,
+      "sessions": 28,
       "sessions_delta": {
-        "pct": -5.7,
+        "pct": -3.4,
         "label": "前週同曜日比"
       },
-      "pageviews": 51,
+      "pageviews": 54,
       "pageviews_delta": {
-        "pct": 37.8,
+        "pct": 20.0,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 43,
+      "avg_engagement_sec": 41,
       "avg_engagement_delta": {
-        "pct": 514.3,
+        "pct": 7.7,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-24"
+      "compare_date": "2026-11-25"
     },
     "trend": [
-      {
-        "label": "11/18",
-        "full": "2026-11-18",
-        "value": 7
-      },
       {
         "label": "11/19",
         "full": "2026-11-19",
@@ -101,60 +96,65 @@
         "label": "12/1",
         "full": "2026-12-01",
         "value": 28
+      },
+      {
+        "label": "12/2",
+        "full": "2026-12-02",
+        "value": 25
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 24,
+        "value": 25,
         "full": "/"
       },
       {
         "label": "メニュー",
-        "value": 7,
+        "value": 10,
         "full": "/menu.html"
       },
       {
         "label": "トップページ(index.html)",
-        "value": 6,
+        "value": 7,
         "full": "/index.html"
       },
       {
-        "label": "カレンダー試作ページ",
-        "value": 5,
-        "full": "/cal-preview.html"
+        "label": "ご案内ページ(howto)",
+        "value": 3,
+        "full": "/howto.html"
       },
       {
-        "label": "ニュース記事(2026年12月1日)",
+        "label": "ニュース一覧",
         "value": 2,
-        "full": "/news/2026/12/01/oyasumi-december/"
+        "full": "/news/"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 19,
+        "value": 11,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 5,
+        "value": 8,
         "full": "google / organic"
       },
       {
-        "label": "Bing検索",
-        "value": 3,
-        "full": "bing / organic"
-      },
-      {
-        "label": "不明(not set)",
-        "value": 2,
-        "full": "(not set)"
+        "label": "Yahoo検索",
+        "value": 6,
+        "full": "yahoo / organic"
       },
       {
         "label": "Facebook",
         "value": 2,
-        "full": "facebook.com / referral"
+        "full": "m.facebook.com / referral"
+      },
+      {
+        "label": "不明(not set)",
+        "value": 1,
+        "full": "(not set)"
       }
     ]
   },
