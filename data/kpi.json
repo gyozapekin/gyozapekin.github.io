@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-03T10:03:00+09:00",
-  "updated_label": "2026-12-03 10:03",
+  "updated_at": "2026-12-04T10:02:00+09:00",
+  "updated_label": "2026-12-04 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月2日(水)の実績。前週の同じ曜日(11月25日)との比較つき。取得は12月3日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月19日から12月1日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月3日(木)の実績。前週の同じ曜日(11月26日)との比較つき。取得は12月4日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月20日から12月2日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-02",
+      "as_of": "2026-12-03",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 25,
+      "users": 23,
       "users_delta": {
-        "pct": -3.8,
+        "pct": 53.3,
         "label": "前週同曜日比"
       },
-      "sessions": 28,
+      "sessions": 34,
       "sessions_delta": {
-        "pct": -3.4,
+        "pct": 100.0,
         "label": "前週同曜日比"
       },
-      "pageviews": 54,
+      "pageviews": 56,
       "pageviews_delta": {
-        "pct": 20.0,
+        "pct": 64.7,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 41,
+      "avg_engagement_sec": 74,
       "avg_engagement_delta": {
-        "pct": 7.7,
+        "pct": 54.2,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-25"
+      "compare_date": "2026-11-26"
     },
     "trend": [
-      {
-        "label": "11/19",
-        "full": "2026-11-19",
-        "value": 22
-      },
       {
         "label": "11/20",
         "full": "2026-11-20",
@@ -101,55 +96,60 @@
         "label": "12/2",
         "full": "2026-12-02",
         "value": 25
+      },
+      {
+        "label": "12/3",
+        "full": "2026-12-03",
+        "value": 23
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 25,
+        "value": 18,
         "full": "/"
       },
       {
         "label": "メニュー",
-        "value": 10,
+        "value": 15,
         "full": "/menu.html"
       },
       {
         "label": "トップページ(index.html)",
-        "value": 7,
+        "value": 9,
         "full": "/index.html"
       },
       {
-        "label": "ご案内ページ(howto)",
+        "label": "お店について",
         "value": 3,
-        "full": "/howto.html"
+        "full": "/about.html"
       },
       {
-        "label": "ニュース一覧",
+        "label": "ご案内ページ(howto)",
         "value": 2,
-        "full": "/news/"
+        "full": "/howto.html"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 11,
+        "value": 17,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 8,
+        "value": 10,
         "full": "google / organic"
       },
       {
         "label": "Yahoo検索",
-        "value": 6,
+        "value": 5,
         "full": "yahoo / organic"
       },
       {
         "label": "Facebook",
         "value": 2,
-        "full": "m.facebook.com / referral"
+        "full": "facebook.com / referral"
       },
       {
         "label": "不明(not set)",
