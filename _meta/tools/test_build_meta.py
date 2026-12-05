@@ -92,7 +92,7 @@ def main():
     sellable = [x for x in psrc["items"] if x.get("price")]
     check(len(prod["itemListElement"]) == len(sellable), "products: 販売中の商品数が一致(価格未定は除外)")
     kaiou = [e["item"] for e in prod["itemListElement"] if e["item"]["name"] == "海王餃子セット"]
-    check(kaiou and kaiou[0]["offers"]["price"] == 7760, "products: 海王餃子セットが7760円(本番order.html実測)")
+    check(kaiou and kaiou[0]["offers"]["price"] == 7880, "products: 海王餃子セットが7880円(本番order.html実測)")
 
     # --- FAQ ---
     faq = extract(os.path.join(j, "faq.html"))
@@ -136,8 +136,8 @@ def main():
     check(pub_shop["hours"]["calendarSource"]["primary"].startswith("https://"),
           "public_data: 休みの参照先(Firebase)が入っている")
     pub_prod = json.load(open(os.path.join(out, "public_data", "products.json"), encoding="utf-8"))
-    check(any(x["name"] == "\u6d77\u738b\u9903\u5b50\u30bb\u30c3\u30c8" and x["price"] == 7760 for x in pub_prod["items"]),
-          "public_data: 通販価格が本番と一致(7,760円)")
+    check(any(x["name"] == "\u6d77\u738b\u9903\u5b50\u30bb\u30c3\u30c8" and x["price"] == 7880 for x in pub_prod["items"]),
+          "public_data: 通販価格が本番と一致(7,880円)")
 
     # --- robots 追記分 ---
     rob = open(os.path.join(out, "robots_append.txt"), encoding="utf-8").read()
