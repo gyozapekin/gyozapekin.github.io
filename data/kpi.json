@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-06T10:02:00+09:00",
-  "updated_label": "2026-12-06 10:02",
+  "updated_at": "2026-12-07T10:02:00+09:00",
+  "updated_label": "2026-12-07 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月5日(土)の実績。前週の同じ曜日(11月28日)との比較つき。取得は12月6日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月22日から12月4日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月6日(日)の実績。前週の同じ曜日(11月29日)との比較つき。取得は12月7日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月23日から12月5日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-05",
+      "as_of": "2026-12-06",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 19,
+      "users": 28,
       "users_delta": {
-        "pct": -56.8,
+        "pct": -3.4,
         "label": "前週同曜日比"
       },
-      "sessions": 21,
+      "sessions": 37,
       "sessions_delta": {
-        "pct": -57.1,
+        "pct": 15.6,
         "label": "前週同曜日比"
       },
-      "pageviews": 38,
+      "pageviews": 59,
       "pageviews_delta": {
-        "pct": -60.8,
+        "pct": 25.5,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 49,
+      "avg_engagement_sec": 52,
       "avg_engagement_delta": {
-        "pct": -19.7,
+        "pct": 205.9,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-28"
+      "compare_date": "2026-11-29"
     },
     "trend": [
-      {
-        "label": "11/22",
-        "full": "2026-11-22",
-        "value": 26
-      },
       {
         "label": "11/23",
         "full": "2026-11-23",
@@ -101,50 +96,55 @@
         "label": "12/5",
         "full": "2026-12-05",
         "value": 19
+      },
+      {
+        "label": "12/6",
+        "full": "2026-12-06",
+        "value": 28
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 12,
+        "value": 20,
         "full": "/"
       },
       {
         "label": "メニュー",
-        "value": 4,
+        "value": 8,
         "full": "/menu.html"
       },
       {
-        "label": "お店について",
-        "value": 3,
-        "full": "/about.html"
+        "label": "ご注文",
+        "value": 7,
+        "full": "/order.html"
       },
       {
         "label": "トップページ(index.html)",
-        "value": 3,
+        "value": 6,
         "full": "/index.html"
       },
       {
-        "label": "おはよう朝日の記事(6月2日)",
-        "value": 2,
-        "full": "/news/2026/06/02/ohaasa-kaiou-gyoza/"
+        "label": "メニュー(英語版)",
+        "value": 5,
+        "full": "/en/menu.html"
       }
     ],
     "channels": [
       {
-        "label": "Google検索",
-        "value": 9,
-        "full": "google / organic"
-      },
-      {
         "label": "直接アクセス",
-        "value": 8,
+        "value": 19,
         "full": "(direct) / (none)"
       },
       {
-        "label": "Instagram",
+        "label": "Google検索",
+        "value": 14,
+        "full": "google / organic"
+      },
+      {
+        "label": "X",
         "value": 2,
-        "full": "ig / social"
+        "full": "t.co / referral"
       },
       {
         "label": "Facebook",
@@ -152,9 +152,9 @@
         "full": "facebook.com / referral"
       },
       {
-        "label": "X",
+        "label": "Yahoo検索",
         "value": 1,
-        "full": "t.co / referral"
+        "full": "yahoo / organic"
       }
     ]
   },
