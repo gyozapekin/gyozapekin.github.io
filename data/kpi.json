@@ -1,47 +1,37 @@
 {
-  "updated_at": "2026-12-08T10:03:00+09:00",
-  "updated_label": "2026-12-08 10:03",
+  "updated_at": "2026-12-10T10:02:00+09:00",
+  "updated_label": "2026-12-10 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月7日(月)の実績。前週の同じ曜日(11月30日)との比較つき。取得は12月8日朝のため前日分が確定前の可能性あり。比較値と14日推移の11月24日から12月6日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月9日(水)の実績。前週の同じ曜日(12月2日)との比較つき。取得は12月10日朝のため前日分が確定前の可能性あり。14日推移の11月26日から12月8日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 30,
+      "users": 34,
       "users_delta": {
-        "pct": -37.5,
+        "pct": 36.0,
         "label": "前週同曜日比"
       },
-      "sessions": 34,
+      "sessions": 43,
       "sessions_delta": {
-        "pct": -35.8,
+        "pct": 53.6,
         "label": "前週同曜日比"
       },
-      "pageviews": 58,
+      "pageviews": 70,
       "pageviews_delta": {
-        "pct": -12.1,
+        "pct": 29.6,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 34,
+      "avg_engagement_sec": 44,
       "avg_engagement_delta": {
-        "pct": 240.0,
+        "pct": 7.3,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-11-30"
+      "compare_date": "2026-12-02"
     },
     "trend": [
-      {
-        "label": "11/24",
-        "full": "2026-11-24",
-        "value": 31
-      },
-      {
-        "label": "11/25",
-        "full": "2026-11-25",
-        "value": 26
-      },
       {
         "label": "11/26",
         "full": "2026-11-26",
@@ -101,60 +91,70 @@
         "label": "12/7",
         "full": "2026-12-07",
         "value": 30
+      },
+      {
+        "label": "12/8",
+        "full": "2026-12-08",
+        "value": 31
+      },
+      {
+        "label": "12/9",
+        "full": "2026-12-09",
+        "value": 34
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 14,
+        "value": 13,
         "full": "/"
       },
       {
-        "label": "メニュー",
-        "value": 8,
-        "full": "/menu.html"
+        "label": "ご注文",
+        "value": 13,
+        "full": "/order.html"
       },
       {
         "label": "トップページ(index.html)",
-        "value": 6,
+        "value": 11,
         "full": "/index.html"
       },
       {
-        "label": "お知らせ一覧",
-        "value": 5,
-        "full": "/news/"
+        "label": "メニュー",
+        "value": 10,
+        "full": "/menu.html"
       },
       {
-        "label": "記事 味噌ラーメン",
-        "value": 3,
-        "full": "/news/2026/12/07/miso-ramen-shimiru/"
+        "label": "記事 歳末感謝セール",
+        "value": 7,
+        "full": "/news/2026/12/03/saimatsu-sale/"
       }
     ],
     "channels": [
       {
-        "label": "直接アクセス",
-        "value": 13,
-        "full": "(direct) / (none)"
-      },
-      {
         "label": "Google検索",
-        "value": 8,
+        "value": 23,
         "full": "google / organic"
       },
       {
-        "label": "X",
-        "value": 8,
-        "full": "t.co / referral"
+        "label": "直接アクセス",
+        "value": 12,
+        "full": "(direct) / (none)"
       },
       {
         "label": "不明",
-        "value": 2,
+        "value": 3,
         "full": "(not set)"
       },
       {
         "label": "Yahoo検索",
-        "value": 2,
+        "value": 3,
         "full": "yahoo / organic"
+      },
+      {
+        "label": "Facebook",
+        "value": 2,
+        "full": "facebook.com / referral"
       }
     ]
   },
