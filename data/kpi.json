@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-11T10:02:00+09:00",
-  "updated_label": "2026-12-11 10:02",
+  "updated_at": "2026-12-12T10:05:00+09:00",
+  "updated_label": "2026-12-12 10:05",
   "hp": {
     "status": "ok",
-    "message": "12月10日(木)の実績。前週の同じ曜日(12月3日)との比較つき。取得は12月11日朝のため前日分が確定前の可能性あり。14日推移の11月27日から12月9日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月11日(金)の実績。前週の同じ曜日(12月4日)との比較つき。取得は12月12日朝のため前日分が確定前の可能性あり。14日推移の11月28日から12月10日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-10",
+      "as_of": "2026-12-11",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 26,
+      "users": 31,
       "users_delta": {
-        "pct": 13.0,
+        "pct": 14.8,
         "label": "前週同曜日比"
       },
-      "sessions": 29,
+      "sessions": 34,
       "sessions_delta": {
-        "pct": -14.7,
+        "pct": -2.9,
         "label": "前週同曜日比"
       },
-      "pageviews": 44,
+      "pageviews": 45,
       "pageviews_delta": {
-        "pct": -21.4,
+        "pct": -31.8,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 28,
+      "avg_engagement_sec": 46,
       "avg_engagement_delta": {
-        "pct": -62.2,
+        "pct": -33.3,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-03"
+      "compare_date": "2026-12-04"
     },
     "trend": [
-      {
-        "label": "11/27",
-        "full": "2026-11-27",
-        "value": 17
-      },
       {
         "label": "11/28",
         "full": "2026-11-28",
@@ -101,45 +96,50 @@
         "label": "12/10",
         "full": "2026-12-10",
         "value": 26
+      },
+      {
+        "label": "12/11",
+        "full": "2026-12-11",
+        "value": 31
       }
     ],
     "top_pages": [
       {
-        "label": "トップページ(index.html)",
-        "value": 11,
-        "full": "/index.html"
-      },
-      {
         "label": "トップページ",
-        "value": 9,
+        "value": 16,
         "full": "/"
       },
       {
         "label": "メニュー",
-        "value": 6,
+        "value": 11,
         "full": "/menu.html"
       },
       {
-        "label": "店について",
-        "value": 3,
-        "full": "/about.html"
+        "label": "歳末セールのお知らせ",
+        "value": 9,
+        "full": "/news/2026/12/03/saimatsu-sale/"
+      },
+      {
+        "label": "トップページ(index.html)",
+        "value": 4,
+        "full": "/index.html"
       },
       {
         "label": "ご注文",
-        "value": 3,
+        "value": 2,
         "full": "/order.html"
       }
     ],
     "channels": [
       {
+        "label": "直接アクセス",
+        "value": 13,
+        "full": "(direct) / (none)"
+      },
+      {
         "label": "Google検索",
         "value": 13,
         "full": "google / organic"
-      },
-      {
-        "label": "直接アクセス",
-        "value": 11,
-        "full": "(direct) / (none)"
       },
       {
         "label": "Yahoo検索",
@@ -148,7 +148,12 @@
       },
       {
         "label": "Facebook",
-        "value": 1,
+        "value": 2,
+        "full": "facebook.com / referral"
+      },
+      {
+        "label": "Facebook(モバイル)",
+        "value": 2,
         "full": "m.facebook.com / referral"
       }
     ]
