@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-15T10:01:00+09:00",
-  "updated_label": "2026-12-15 10:01",
+  "updated_at": "2026-12-16T10:05:00+09:00",
+  "updated_label": "2026-12-16 10:05",
   "hp": {
     "status": "ok",
-    "message": "12月14日(月)の実績。前週の同じ曜日(12月7日)との比較つき。取得は12月15日朝のため前日分が確定前の可能性あり。14日推移の12月1日から12月13日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月15日(火)の実績。前週の同じ曜日(12月8日)との比較つき。取得は12月16日朝のため前日分が確定前の可能性あり。14日推移の12月2日から12月14日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-14",
+      "as_of": "2026-12-15",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 22,
+      "users": 26,
       "users_delta": {
-        "pct": -26.7,
+        "pct": -16.1,
         "label": "前週同曜日比"
       },
-      "sessions": 23,
+      "sessions": 27,
       "sessions_delta": {
-        "pct": -32.4,
+        "pct": -25.0,
         "label": "前週同曜日比"
       },
-      "pageviews": 31,
+      "pageviews": 43,
       "pageviews_delta": {
-        "pct": -46.6,
+        "pct": -42.7,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 20,
+      "avg_engagement_sec": 28,
       "avg_engagement_delta": {
-        "pct": -41.2,
+        "pct": -41.7,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-07"
+      "compare_date": "2026-12-08"
     },
     "trend": [
-      {
-        "label": "12/1",
-        "full": "2026-12-01",
-        "value": 28
-      },
       {
         "label": "12/2",
         "full": "2026-12-02",
@@ -101,55 +96,60 @@
         "label": "12/14",
         "full": "2026-12-14",
         "value": 22
+      },
+      {
+        "label": "12/15",
+        "full": "2026-12-15",
+        "value": 26
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 13,
+        "value": 14,
         "full": "/"
       },
       {
-        "label": "メニュー",
-        "value": 8,
-        "full": "/menu.html"
+        "label": "お店について",
+        "value": 6,
+        "full": "/about.html"
       },
       {
         "label": "トップページ(index.html)",
-        "value": 3,
+        "value": 6,
         "full": "/index.html"
       },
       {
-        "label": "海鮮トリオの記事",
-        "value": 2,
-        "full": "/news/2026/12/14/kaisen-trio-umi-no-nakama/"
+        "label": "メニュー",
+        "value": 4,
+        "full": "/menu.html"
       },
       {
-        "label": "通販・お取り寄せ",
-        "value": 2,
-        "full": "/order.html"
+        "label": "海王餃子の記事(6月)",
+        "value": 4,
+        "full": "/news/2026/06/02/ohaasa-kaiou-gyoza/"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 9,
+        "value": 14,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 8,
+        "value": 7,
         "full": "google / organic"
       },
       {
-        "label": "ChatGPT",
-        "value": 1,
-        "full": "chatgpt.com / ai-assistant"
+        "label": "Yahoo!検索",
+        "value": 3,
+        "full": "yahoo / organic"
       },
       {
-        "label": "Gemini",
+        "label": "(not set)",
         "value": 1,
-        "full": "gemini.google.com / ai-assistant"
+        "full": "(not set)"
       },
       {
         "label": "Instagram",
