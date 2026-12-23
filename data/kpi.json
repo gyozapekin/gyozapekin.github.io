@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-22T10:02:00+09:00",
-  "updated_label": "2026-12-22 10:02",
+  "updated_at": "2026-12-23T10:02:00+09:00",
+  "updated_label": "2026-12-23 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月21日(月)の実績。前週の同じ曜日(12月14日)との比較つき。取得は12月22日朝のため前日分が確定前の可能性あり。14日推移の12月8日から12月20日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月22日(火)の実績。前週の同じ曜日(12月15日)との比較つき。取得は12月23日朝のため前日分が確定前の可能性あり。14日推移の12月9日から12月21日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 18,
+      "users": 19,
       "users_delta": {
-        "pct": -18.2,
+        "pct": -26.9,
         "label": "前週同曜日比"
       },
-      "sessions": 20,
+      "sessions": 21,
       "sessions_delta": {
-        "pct": -13.0,
+        "pct": -22.2,
         "label": "前週同曜日比"
       },
-      "pageviews": 49,
+      "pageviews": 27,
       "pageviews_delta": {
-        "pct": 58.1,
+        "pct": -37.2,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 89,
+      "avg_engagement_sec": 37,
       "avg_engagement_delta": {
-        "pct": 345.0,
+        "pct": 32.1,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-14"
+      "compare_date": "2026-12-15"
     },
     "trend": [
-      {
-        "label": "12/8",
-        "full": "2026-12-08",
-        "value": 31
-      },
       {
         "label": "12/9",
         "full": "2026-12-09",
@@ -101,55 +96,60 @@
         "label": "12/21",
         "full": "2026-12-21",
         "value": 18
+      },
+      {
+        "label": "12/22",
+        "full": "2026-12-22",
+        "value": 19
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 14,
+        "value": 10,
         "full": "/"
       },
       {
-        "label": "メニュー",
-        "value": 13,
-        "full": "/menu.html"
-      },
-      {
-        "label": "お店について",
-        "value": 6,
-        "full": "/about.html"
-      },
-      {
         "label": "トップページ(index.html)",
-        "value": 6,
+        "value": 4,
         "full": "/index.html"
       },
       {
-        "label": "メニュー(英語版)",
+        "label": "メニュー",
+        "value": 3,
+        "full": "/menu.html"
+      },
+      {
+        "label": "ご注文",
+        "value": 3,
+        "full": "/order.html"
+      },
+      {
+        "label": "記事 エビ水餃子(12/22)",
         "value": 2,
-        "full": "/en/menu.html"
+        "full": "/news/2026/12/22/ebi-suigyoza/"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 8,
+        "value": 11,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 5,
+        "value": 6,
         "full": "google / organic"
       },
       {
         "label": "Bing検索",
-        "value": 2,
+        "value": 1,
         "full": "bing / organic"
       },
       {
-        "label": "Yahoo!検索",
-        "value": 2,
-        "full": "yahoo / organic"
+        "label": "Facebook",
+        "value": 1,
+        "full": "facebook.com / referral"
       },
       {
         "label": "Instagram",
