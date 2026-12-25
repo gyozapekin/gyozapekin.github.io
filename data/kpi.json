@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-24T10:02:00+09:00",
-  "updated_label": "2026-12-24 10:02",
+  "updated_at": "2026-12-25T10:02:00+09:00",
+  "updated_label": "2026-12-25 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月23日(水)の実績。前週の同じ曜日(12月16日)との比較つき。取得は12月24日朝のため前日分が確定前の可能性あり。14日推移の12月10日から12月22日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月24日(木)の実績。前週の同じ曜日(12月17日)との比較つき。取得は12月25日朝のため前日分が確定前の可能性あり。14日推移の12月11日から12月23日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-23",
+      "as_of": "2026-12-24",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 40,
+      "users": 17,
       "users_delta": {
-        "pct": 81.8,
+        "pct": -43.3,
         "label": "前週同曜日比"
       },
-      "sessions": 46,
+      "sessions": 18,
       "sessions_delta": {
-        "pct": 109.1,
+        "pct": -45.5,
         "label": "前週同曜日比"
       },
-      "pageviews": 100,
+      "pageviews": 33,
       "pageviews_delta": {
-        "pct": 270.4,
+        "pct": -43.1,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 79,
+      "avg_engagement_sec": 46,
       "avg_engagement_delta": {
-        "pct": 276.2,
+        "pct": 35.3,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-16"
+      "compare_date": "2026-12-17"
     },
     "trend": [
-      {
-        "label": "12/10",
-        "full": "2026-12-10",
-        "value": 26
-      },
       {
         "label": "12/11",
         "full": "2026-12-11",
@@ -101,60 +96,65 @@
         "label": "12/23",
         "full": "2026-12-23",
         "value": 40
+      },
+      {
+        "label": "12/24",
+        "full": "2026-12-24",
+        "value": 17
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 24,
+        "value": 10,
         "full": "/"
       },
       {
-        "label": "トップページ(index.html)",
-        "value": 23,
-        "full": "/index.html"
-      },
-      {
         "label": "メニュー",
-        "value": 16,
+        "value": 6,
         "full": "/menu.html"
       },
       {
-        "label": "ご注文",
-        "value": 8,
-        "full": "/order.html"
+        "label": "トップページ(index.html)",
+        "value": 5,
+        "full": "/index.html"
       },
       {
-        "label": "お店について",
-        "value": 6,
-        "full": "/about.html"
+        "label": "枚方ページ",
+        "value": 2,
+        "full": "/hirakata/"
+      },
+      {
+        "label": "記事 ネギやきめし(12月24日)",
+        "value": 2,
+        "full": "/news/2026/12/24/negi-yakimeshi-hirugohan/"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 20,
+        "value": 8,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 15,
+        "value": 4,
         "full": "google / organic"
       },
       {
         "label": "Yahoo検索",
-        "value": 3,
+        "value": 4,
         "full": "yahoo / organic"
-      },
-      {
-        "label": "Facebook",
-        "value": 2,
-        "full": "facebook.com / referral"
       },
       {
         "label": "Bing検索",
         "value": 1,
         "full": "bing / organic"
+      },
+      {
+        "label": "Facebook",
+        "value": 1,
+        "full": "facebook.com / referral"
       }
     ]
   },
