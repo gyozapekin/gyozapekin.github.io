@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-26T10:02:00+09:00",
-  "updated_label": "2026-12-26 10:02",
+  "updated_at": "2026-12-27T10:02:00+09:00",
+  "updated_label": "2026-12-27 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月25日(金)の実績。前週の同じ曜日(12月18日)との比較つき。取得は12月26日朝のため前日分が確定前の可能性あり。14日推移の12月12日から12月24日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月26日(土)の実績。前週の同じ曜日(12月19日)との比較つき。取得は12月27日朝のため前日分が確定前の可能性あり。14日推移の12月13日から12月25日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-25",
+      "as_of": "2026-12-26",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 17,
+      "users": 29,
       "users_delta": {
-        "pct": -39.3,
+        "pct": 20.8,
         "label": "前週同曜日比"
       },
-      "sessions": 19,
+      "sessions": 39,
       "sessions_delta": {
-        "pct": -42.4,
+        "pct": 18.2,
         "label": "前週同曜日比"
       },
-      "pageviews": 39,
+      "pageviews": 62,
       "pageviews_delta": {
-        "pct": -30.4,
+        "pct": -24.4,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 98,
+      "avg_engagement_sec": 33,
       "avg_engagement_delta": {
-        "pct": 157.9,
+        "pct": -67.6,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-18"
+      "compare_date": "2026-12-19"
     },
     "trend": [
-      {
-        "label": "12/12",
-        "full": "2026-12-12",
-        "value": 28
-      },
       {
         "label": "12/13",
         "full": "2026-12-13",
@@ -101,60 +96,65 @@
         "label": "12/25",
         "full": "2026-12-25",
         "value": 17
+      },
+      {
+        "label": "12/26",
+        "full": "2026-12-26",
+        "value": 29
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 12,
+        "value": 18,
         "full": "/"
       },
       {
+        "label": "トップページ(index.html)",
+        "value": 15,
+        "full": "/index.html"
+      },
+      {
         "label": "メニュー",
-        "value": 5,
+        "value": 11,
         "full": "/menu.html"
       },
       {
-        "label": "お知らせ一覧",
+        "label": "記事 海鮮トリオ",
         "value": 4,
-        "full": "/news/"
+        "full": "/news/2026/12/26/kaisen-trio-gohoubi/"
       },
       {
         "label": "お店について",
-        "value": 2,
+        "value": 3,
         "full": "/about.html"
-      },
-      {
-        "label": "お問い合わせ",
-        "value": 2,
-        "full": "/contact.html"
       }
     ],
     "channels": [
       {
-        "label": "直接アクセス",
-        "value": 7,
-        "full": "(direct) / (none)"
-      },
-      {
         "label": "Google検索",
-        "value": 6,
+        "value": 15,
         "full": "google / organic"
       },
       {
-        "label": "Yahoo検索",
+        "label": "直接アクセス",
+        "value": 9,
+        "full": "(direct) / (none)"
+      },
+      {
+        "label": "判別できず(not set)",
+        "value": 5,
+        "full": "(not set)"
+      },
+      {
+        "label": "ChatGPT",
+        "value": 4,
+        "full": "chatgpt.com / ai-assistant"
+      },
+      {
+        "label": "Instagram",
         "value": 3,
-        "full": "yahoo / organic"
-      },
-      {
-        "label": "X(t.co経由)",
-        "value": 2,
-        "full": "t.co / referral"
-      },
-      {
-        "label": "Facebook(モバイル)",
-        "value": 1,
-        "full": "m.facebook.com / referral"
+        "full": "ig / social"
       }
     ]
   },
