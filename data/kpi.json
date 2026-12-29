@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-28T10:02:00+09:00",
-  "updated_label": "2026-12-28 10:02",
+  "updated_at": "2026-12-29T10:02:00+09:00",
+  "updated_label": "2026-12-29 10:02",
   "hp": {
     "status": "ok",
-    "message": "12月27日(日)の実績。前週の同じ曜日(12月20日)との比較つき。取得は12月28日朝のため前日分が確定前の可能性あり。14日推移の12月14日から12月26日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月28日(月)の実績。前週の同じ曜日(12月21日)との比較つき。取得は12月29日朝のため前日分が確定前の可能性あり。14日推移の12月15日から12月27日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-27",
+      "as_of": "2026-12-28",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 45,
+      "users": 31,
       "users_delta": {
-        "pct": 21.6,
+        "pct": 72.2,
         "label": "前週同曜日比"
       },
-      "sessions": 49,
+      "sessions": 33,
       "sessions_delta": {
-        "pct": 22.5,
+        "pct": 65.0,
         "label": "前週同曜日比"
       },
-      "pageviews": 71,
+      "pageviews": 61,
       "pageviews_delta": {
-        "pct": -6.6,
+        "pct": 24.5,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 33,
+      "avg_engagement_sec": 56,
       "avg_engagement_delta": {
-        "pct": -25.0,
+        "pct": -37.1,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-20"
+      "compare_date": "2026-12-21"
     },
     "trend": [
-      {
-        "label": "12/14",
-        "full": "2026-12-14",
-        "value": 22
-      },
       {
         "label": "12/15",
         "full": "2026-12-15",
@@ -101,45 +96,45 @@
         "label": "12/27",
         "full": "2026-12-27",
         "value": 45
+      },
+      {
+        "label": "12/28",
+        "full": "2026-12-28",
+        "value": 31
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 30,
+        "value": 15,
         "full": "/"
       },
       {
+        "label": "お店について",
+        "value": 10,
+        "full": "/about.html"
+      },
+      {
         "label": "トップページ(index.html)",
-        "value": 15,
+        "value": 10,
         "full": "/index.html"
       },
       {
+        "label": "お知らせ一覧",
+        "value": 6,
+        "full": "/news/"
+      },
+      {
         "label": "メニュー",
-        "value": 11,
+        "value": 5,
         "full": "/menu.html"
-      },
-      {
-        "label": "記事 おはよう朝日の海王餃子",
-        "value": 3,
-        "full": "/news/2026/06/02/ohaasa-kaiou-gyoza/"
-      },
-      {
-        "label": "お店について",
-        "value": 2,
-        "full": "/about.html"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 22,
+        "value": 16,
         "full": "(direct) / (none)"
-      },
-      {
-        "label": "Yahoo検索",
-        "value": 10,
-        "full": "yahoo / organic"
       },
       {
         "label": "Google検索",
@@ -147,14 +142,19 @@
         "full": "google / organic"
       },
       {
-        "label": "ChatGPT",
-        "value": 2,
-        "full": "chatgpt.com / ai-assistant"
+        "label": "Yahoo検索",
+        "value": 6,
+        "full": "yahoo / organic"
       },
       {
-        "label": "Facebook",
+        "label": "流入元不明",
+        "value": 5,
+        "full": "(not set)"
+      },
+      {
+        "label": "Bing検索",
         "value": 1,
-        "full": "facebook.com / referral"
+        "full": "bing / organic"
       }
     ]
   },
