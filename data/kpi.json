@@ -1,42 +1,37 @@
 {
-  "updated_at": "2026-12-29T10:02:00+09:00",
-  "updated_label": "2026-12-29 10:02",
+  "updated_at": "2026-12-30T10:01:00+09:00",
+  "updated_label": "2026-12-30 10:01",
   "hp": {
     "status": "ok",
-    "message": "12月28日(月)の実績。前週の同じ曜日(12月21日)との比較つき。取得は12月29日朝のため前日分が確定前の可能性あり。14日推移の12月15日から12月27日は蓄積済みの日別記録(kpi_history.json)を使用。",
+    "message": "12月29日(火)の実績。前週の同じ曜日(12月22日)との比較つき。取得は12月30日朝のため前日分が確定前の可能性あり。14日推移の12月16日から12月28日は蓄積済みの日別記録(kpi_history.json)を使用。",
     "source": {
-      "as_of": "2026-12-28",
+      "as_of": "2026-12-29",
       "note": "Googleアナリティクス"
     },
     "yesterday": {
-      "users": 31,
+      "users": 37,
       "users_delta": {
-        "pct": 72.2,
+        "pct": 94.7,
         "label": "前週同曜日比"
       },
-      "sessions": 33,
+      "sessions": 41,
       "sessions_delta": {
-        "pct": 65.0,
+        "pct": 95.2,
         "label": "前週同曜日比"
       },
-      "pageviews": 61,
+      "pageviews": 62,
       "pageviews_delta": {
-        "pct": 24.5,
+        "pct": 129.6,
         "label": "前週同曜日比"
       },
-      "avg_engagement_sec": 56,
+      "avg_engagement_sec": 22,
       "avg_engagement_delta": {
-        "pct": -37.1,
+        "pct": -40.5,
         "label": "前週同曜日比"
       },
-      "compare_date": "2026-12-21"
+      "compare_date": "2026-12-22"
     },
     "trend": [
-      {
-        "label": "12/15",
-        "full": "2026-12-15",
-        "value": 26
-      },
       {
         "label": "12/16",
         "full": "2026-12-16",
@@ -101,60 +96,65 @@
         "label": "12/28",
         "full": "2026-12-28",
         "value": 31
+      },
+      {
+        "label": "12/29",
+        "full": "2026-12-29",
+        "value": 37
       }
     ],
     "top_pages": [
       {
         "label": "トップページ",
-        "value": 15,
+        "value": 27,
         "full": "/"
       },
       {
-        "label": "お店について",
-        "value": 10,
-        "full": "/about.html"
-      },
-      {
         "label": "トップページ(index.html)",
-        "value": 10,
+        "value": 11,
         "full": "/index.html"
       },
       {
-        "label": "お知らせ一覧",
-        "value": 6,
-        "full": "/news/"
+        "label": "ご注文(通販)",
+        "value": 5,
+        "full": "/order.html"
+      },
+      {
+        "label": "お店について",
+        "value": 3,
+        "full": "/about.html"
       },
       {
         "label": "メニュー",
-        "value": 5,
+        "value": 3,
         "full": "/menu.html"
       }
     ],
     "channels": [
       {
         "label": "直接アクセス",
-        "value": 16,
+        "value": 23,
         "full": "(direct) / (none)"
       },
       {
         "label": "Google検索",
-        "value": 8,
+        "value": 11,
         "full": "google / organic"
       },
       {
         "label": "Yahoo検索",
-        "value": 6,
+        "value": 4,
         "full": "yahoo / organic"
       },
       {
         "label": "流入元不明",
-        "value": 5,
+        "value": 1,
         "full": "(not set)"
       },
       {
-        "label": "Bing検索",
+        "label": "Instagram",
         "value": 1,
-        "full": "bing / organic"
+        "full": "ig / social"
       }
     ]
   },
